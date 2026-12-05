@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Copy, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Copy, KeyRound, Pencil, Plus, Trash2 } from 'lucide-react';
 import { api, type User } from '@/lib/api';
 
 function copy(text: string) {
@@ -67,8 +67,9 @@ function UserDialog({
             <Label>UUID（留空自动生成）</Label>
             <Input value={uuid} placeholder="自动生成" onChange={(e) => setUuid(e.target.value)} />
           </div>
-          <label className="flex items-center gap-2 text-sm">
-            <Switch checked={enabled} onCheckedChange={setEnabled} /> 启用
+          <label className="flex items-center justify-between rounded-2xl bg-surface-container px-4 py-3 text-sm font-medium">
+            <span>启用此凭据</span>
+            <Switch checked={enabled} onCheckedChange={setEnabled} />
           </label>
         </div>
         <DialogFooter>
@@ -112,16 +113,22 @@ export function UsersView() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-semibold">用户凭据</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            一份凭据 = 一个 UUID，trojan/SS 密码由它派生。按订阅或设备分开创建，丢失单独作废。
-          </p>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5">
+          <div className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container">
+            <KeyRound className="size-5" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight">用户凭据</h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              一份凭据 = 一个 UUID，trojan/SS 密码由它派生。按订阅或设备分开创建，丢失单独作废。
+            </p>
+          </div>
         </div>
         <Button
-          className="cursor-pointer"
+          size="lg"
+          className="cursor-pointer shadow-sm"
           onClick={() => {
             setEditing(null);
             setDialogOpen(true);
@@ -131,11 +138,11 @@ export function UsersView() {
         </Button>
       </div>
 
-      <div className="overflow-hidden rounded-xl border">
+      <div className="overflow-hidden rounded-[24px] bg-surface-container-low ring-1 ring-outline-variant/45">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-12">ID</TableHead>
+              <TableHead className="w-14">ID</TableHead>
               <TableHead>备注</TableHead>
               <TableHead>UUID</TableHead>
               <TableHead>状态</TableHead>
@@ -145,50 +152,60 @@ export function UsersView() {
           <TableBody>
             {users.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
+                <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
                   暂无凭据
                 </TableCell>
               </TableRow>
             )}
             {users.map((u) => (
               <TableRow key={u.id}>
-                <TableCell>{u.id}</TableCell>
+                <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">{u.id}</TableCell>
                 <TableCell className="font-medium">{u.email}</TableCell>
                 <TableCell>
-                  <div className="flex items-center gap-2">
-                    <code className="text-xs">{u.uuid}</code>
-                    <Button variant="ghost" size="sm" className="cursor-pointer" onClick={() => copy(u.uuid)}>
+                  <div className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container px-2.5 py-1">
+                    <code className="font-mono text-xs text-foreground/85">{u.uuid}</code>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      title="复制 UUID"
+                      className="cursor-pointer"
+                      onClick={() => copy(u.uuid)}
+                    >
                       <Copy />
                     </Button>
                   </div>
                 </TableCell>
                 <TableCell>
                   {u.enabled ? (
-                    <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">启用</Badge>
+                    <Badge variant="tertiary">启用</Badge>
                   ) : (
                     <Badge variant="secondary">停用</Badge>
                   )}
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="cursor-pointer"
-                    onClick={() => {
-                      setEditing(u);
-                      setDialogOpen(true);
-                    }}
-                  >
-                    <Pencil />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="cursor-pointer text-destructive hover:text-destructive"
-                    onClick={() => remove(u)}
-                  >
-                    <Trash2 />
-                  </Button>
+                  <div className="inline-flex items-center gap-0.5">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="编辑"
+                      className="cursor-pointer"
+                      onClick={() => {
+                        setEditing(u);
+                        setDialogOpen(true);
+                      }}
+                    >
+                      <Pencil />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="删除"
+                      className="cursor-pointer text-destructive hover:bg-error-container/60 hover:text-on-error-container"
+                      onClick={() => remove(u)}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

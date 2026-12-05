@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -18,7 +19,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Copy, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Copy, Pencil, Plus, RefreshCw, Rss, Trash2 } from 'lucide-react';
 import { api, type Subscription, type User } from '@/lib/api';
 
 function copy(text: string) {
@@ -164,16 +165,22 @@ export function SubsView() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-semibold">订阅</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            订阅链接按客户端 UA 自动输出 Clash / sing-box / URI 格式，可加 ?flag= 强制指定。
-          </p>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5">
+          <div className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container">
+            <Rss className="size-5" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight">订阅</h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              订阅链接按客户端 UA 自动输出 Clash / sing-box / URI 格式，可加 ?flag= 强制指定。
+            </p>
+          </div>
         </div>
         <Button
-          className="cursor-pointer"
+          size="lg"
+          className="cursor-pointer shadow-sm"
           onClick={() => {
             if (!users.length) {
               toast.error('请先创建用户凭据');
@@ -187,11 +194,11 @@ export function SubsView() {
         </Button>
       </div>
 
-      <div className="overflow-hidden rounded-xl border">
+      <div className="overflow-hidden rounded-[24px] bg-surface-container-low ring-1 ring-outline-variant/45">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-12">ID</TableHead>
+              <TableHead className="w-14">ID</TableHead>
               <TableHead>名称</TableHead>
               <TableHead>凭据</TableHead>
               <TableHead>订阅链接</TableHead>
@@ -201,59 +208,67 @@ export function SubsView() {
           <TableBody>
             {subs.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
+                <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
                   暂无订阅
                 </TableCell>
               </TableRow>
             )}
             {subs.map((s) => (
               <TableRow key={s.id}>
-                <TableCell>{s.id}</TableCell>
+                <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">{s.id}</TableCell>
                 <TableCell className="font-medium">{s.name}</TableCell>
-                <TableCell>#{s.user_id}</TableCell>
                 <TableCell>
-                  <code className="text-xs text-muted-foreground">{subUrl(s.token)}</code>
+                  <Badge variant="secondary" className="font-mono tabular-nums">
+                    #{s.user_id}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <code className="rounded-xl bg-surface-container px-2.5 py-1 font-mono text-xs text-muted-foreground">
+                    {subUrl(s.token)}
+                  </code>
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    title="复制链接"
-                    className="cursor-pointer"
-                    onClick={() => copy(subUrl(s.token))}
-                  >
-                    <Copy />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    title="轮换 token"
-                    className="cursor-pointer"
-                    onClick={() => rotate(s)}
-                  >
-                    <RefreshCw />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    title="编辑"
-                    className="cursor-pointer"
-                    onClick={() => {
-                      setEditing(s);
-                      setDialogOpen(true);
-                    }}
-                  >
-                    <Pencil />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    title="删除"
-                    className="cursor-pointer text-destructive hover:text-destructive"
-                    onClick={() => remove(s)}
-                  >
-                    <Trash2 />
-                  </Button>
+                  <div className="inline-flex items-center gap-0.5">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="复制链接"
+                      className="cursor-pointer"
+                      onClick={() => copy(subUrl(s.token))}
+                    >
+                      <Copy />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="轮换 token"
+                      className="cursor-pointer"
+                      onClick={() => rotate(s)}
+                    >
+                      <RefreshCw />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="编辑"
+                      className="cursor-pointer"
+                      onClick={() => {
+                        setEditing(s);
+                        setDialogOpen(true);
+                      }}
+                    >
+                      <Pencil />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="删除"
+                      className="cursor-pointer text-destructive hover:bg-error-container/60 hover:text-on-error-container"
+                      onClick={() => remove(s)}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

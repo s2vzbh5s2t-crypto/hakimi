@@ -11,7 +11,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Copy, RefreshCw, RotateCcw } from 'lucide-react';
+import { Copy, RefreshCw, RotateCcw, Settings as SettingsIcon } from 'lucide-react';
 import { api, type Settings } from '@/lib/api';
 
 export function SettingsView() {
@@ -70,8 +70,16 @@ export function SettingsView() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold">设置</h2>
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center gap-3.5">
+        <div className="flex size-11 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container">
+          <SettingsIcon className="size-5" />
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">设置</h2>
+          <p className="text-sm text-muted-foreground">通信密钥、订阅路径、轮询频率与 Clash 模板</p>
+        </div>
+      </div>
 
       <Card>
         <CardHeader>
@@ -79,12 +87,12 @@ export function SettingsView() {
           <CardDescription>节点后端（XrayR / soga 等）配置里的 ApiKey 填这个值</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center gap-2">
-            <code className="flex-1 rounded-md border bg-muted/50 px-3 py-2 text-xs break-all">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <code className="min-w-48 flex-1 rounded-xl bg-surface-container-highest/70 px-3.5 py-2.5 font-mono text-xs break-all text-foreground">
               {settings?.server_token ?? '…'}
             </code>
             <Button
-              variant="outline"
+              variant="tonal"
               className="cursor-pointer"
               onClick={() =>
                 navigator.clipboard.writeText(settings?.server_token ?? '').then(() => toast.success('已复制'))
@@ -99,71 +107,81 @@ export function SettingsView() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>订阅路径</CardTitle>
-          <CardDescription>订阅链接形如 https://面板域名/&lt;订阅路径&gt;/&lt;token&gt;</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">/</span>
-            <Input className="max-w-40" value={subscribePath} onChange={(e) => setSubscribePath(e.target.value)} />
-            <span className="text-muted-foreground">/&lt;token&gt;</span>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>订阅路径</CardTitle>
+            <CardDescription>订阅链接形如 https://面板域名/&lt;订阅路径&gt;/&lt;token&gt;</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-muted-foreground">/</span>
+              <Input
+                className="max-w-44 font-mono"
+                value={subscribePath}
+                onChange={(e) => setSubscribePath(e.target.value)}
+              />
+              <span className="font-mono text-sm text-muted-foreground">/&lt;token&gt;</span>
+            </div>
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>后端轮询节奏（下发 base_config）</CardTitle>
-          <CardDescription>秒。调大可降低 Cloudflare 免费档请求消耗</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-end gap-4">
-            <div className="flex flex-col gap-2">
-              <Label>pull_interval</Label>
-              <Input
-                type="number"
-                min={30}
-                className="max-w-32"
-                value={pullInterval}
-                onChange={(e) => setPullInterval(e.target.value)}
-              />
+        <Card>
+          <CardHeader>
+            <CardTitle>后端轮询节奏（下发 base_config）</CardTitle>
+            <CardDescription>秒。调大可降低 Cloudflare 免费档请求消耗</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap items-end gap-4">
+              <div className="flex flex-col gap-2">
+                <Label>pull_interval</Label>
+                <Input
+                  type="number"
+                  min={30}
+                  className="max-w-32 tabular-nums"
+                  value={pullInterval}
+                  onChange={(e) => setPullInterval(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label>push_interval</Label>
+                <Input
+                  type="number"
+                  min={30}
+                  className="max-w-32 tabular-nums"
+                  value={pushInterval}
+                  onChange={(e) => setPushInterval(e.target.value)}
+                />
+              </div>
+              <Button className="cursor-pointer" onClick={saveGeneral}>
+                保存
+              </Button>
             </div>
-            <div className="flex flex-col gap-2">
-              <Label>push_interval</Label>
-              <Input
-                type="number"
-                min={30}
-                className="max-w-32"
-                value={pushInterval}
-                onChange={(e) => setPushInterval(e.target.value)}
-              />
-            </div>
-            <Button className="cursor-pointer" onClick={saveGeneral}>
-              保存
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
 
       <Card>
         <CardHeader>
           <CardTitle>mihomo（Clash）下发模板</CardTitle>
           <CardDescription>
-            普通 YAML 配置（Xboard 同款语义，无需占位符）。渲染时自动：节点合并进 <code>proxies</code>、
-            节点名追加进各策略组；策略组里写 <code>/正则/</code> 条目可只放进匹配的节点（如{' '}
-            <code>/香港|HK/</code>）；注入后为空的策略组自动移除。
+            普通 YAML 配置（Xboard 同款语义，无需占位符）。渲染时自动：节点合并进{' '}
+            <code className="rounded bg-surface-container-highest px-1.5 py-0.5 font-mono text-xs">proxies</code>、
+            节点名追加进各策略组；策略组里写{' '}
+            <code className="rounded bg-surface-container-highest px-1.5 py-0.5 font-mono text-xs">/正则/</code>{' '}
+            条目可只放进匹配的节点（如{' '}
+            <code className="rounded bg-surface-container-highest px-1.5 py-0.5 font-mono text-xs">/香港|HK/</code>
+            ）；注入后为空的策略组自动移除。
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Textarea
-            className="min-h-96 font-mono text-xs"
+            className="min-h-96 font-mono text-xs leading-relaxed"
             spellCheck={false}
             value={clashTemplate}
             onChange={(e) => setClashTemplate(e.target.value)}
           />
-          <div className="mt-3 flex gap-2">
+          <div className="mt-4 flex flex-wrap gap-2.5">
             <Button className="cursor-pointer" onClick={saveTemplate}>
               保存模板
             </Button>

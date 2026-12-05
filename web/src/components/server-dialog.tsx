@@ -18,7 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { api, type Server } from '@/lib/api';
 import {
@@ -33,7 +32,7 @@ const TYPES = ['vless', 'vmess', 'trojan', 'shadowsocks', 'hysteria', 'tuic'] as
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <Label>{label}</Label>
+      <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
       {children}
     </div>
   );
@@ -135,37 +134,39 @@ export function ServerDialog({
         </DialogHeader>
 
         {/* 基本信息 */}
-        <div className="grid grid-cols-2 gap-4">
-          <Field label="名称">
-            <Text value={name} onChange={setName} placeholder="香港-01" />
-          </Field>
-          <Field label="类型">
-            <SelectField
-              value={type}
-              onChange={setType}
-              options={TYPES.map((t) => [t, t] as [string, string])}
-            />
-          </Field>
-          <Field label="地址 host">
-            <Text value={host} onChange={setHost} placeholder="hk.example.com" />
-          </Field>
-          <Field label="客户端端口 port（可填 1000-2000 动态）">
-            <Text value={port} onChange={setPort} placeholder="443" />
-          </Field>
-          <Field label="服务端口 server_port">
-            <Text value={serverPort} onChange={setServerPort} placeholder="8443" type="number" />
-          </Field>
-          <Field label="标签（逗号分隔）">
-            <Text value={tags} onChange={setTags} placeholder="香港,IEPL" />
-          </Field>
+        <div className="flex flex-col gap-3 rounded-2xl bg-surface-container/70 p-4">
+          <div className="text-xs font-semibold tracking-wider text-primary uppercase">基本信息</div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="名称">
+              <Text value={name} onChange={setName} placeholder="香港-01" />
+            </Field>
+            <Field label="类型">
+              <SelectField
+                value={type}
+                onChange={setType}
+                options={TYPES.map((t) => [t, t] as [string, string])}
+              />
+            </Field>
+            <Field label="地址 host">
+              <Text value={host} onChange={setHost} placeholder="hk.example.com" />
+            </Field>
+            <Field label="客户端端口 port（可填 1000-2000 动态）">
+              <Text value={port} onChange={setPort} placeholder="443" />
+            </Field>
+            <Field label="服务端口 server_port">
+              <Text value={serverPort} onChange={setServerPort} placeholder="8443" type="number" />
+            </Field>
+            <Field label="标签（逗号分隔）">
+              <Text value={tags} onChange={setTags} placeholder="香港,IEPL" />
+            </Field>
+          </div>
         </div>
-
-        <Separator />
 
         {/* 传输层 + TLS（vless / vmess / trojan） */}
         {isStreamType && (
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-4 rounded-2xl bg-surface-container/70 p-4">
+            <div className="text-xs font-semibold tracking-wider text-primary uppercase">传输层与安全</div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="传输协议">
                 <SelectField
                   value={proto.network}
@@ -193,7 +194,7 @@ export function ServerDialog({
             </div>
 
             {proto.network === 'ws' && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="WS path">
                   <Text value={proto.wsPath} onChange={(v) => set({ wsPath: v })} placeholder="/ws" />
                 </Field>
@@ -208,7 +209,7 @@ export function ServerDialog({
               </Field>
             )}
             {proto.network === 'h2' && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="H2 path">
                   <Text value={proto.h2Path} onChange={(v) => set({ h2Path: v })} placeholder="/" />
                 </Field>
@@ -218,7 +219,7 @@ export function ServerDialog({
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="TLS 模式">
                 <SelectField
                   value={String(proto.tlsMode)}
@@ -236,7 +237,7 @@ export function ServerDialog({
             </div>
 
             {proto.tlsMode === 1 && (
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-surface-container-high/70 px-3.5 py-2.5 text-sm">
                 <Checkbox
                   checked={proto.allowInsecure}
                   onCheckedChange={(v) => set({ allowInsecure: v === true })}
@@ -246,12 +247,20 @@ export function ServerDialog({
             )}
 
             {proto.tlsMode === 2 && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Reality serverNames（逗号分隔）">
-                  <Text value={proto.realityServerNames} onChange={(v) => set({ realityServerNames: v })} placeholder="example.com" />
+                  <Text
+                    value={proto.realityServerNames}
+                    onChange={(v) => set({ realityServerNames: v })}
+                    placeholder="example.com"
+                  />
                 </Field>
                 <Field label="Reality dest（目标:端口）">
-                  <Text value={proto.realityDest} onChange={(v) => set({ realityDest: v })} placeholder="example.com:443" />
+                  <Text
+                    value={proto.realityDest}
+                    onChange={(v) => set({ realityDest: v })}
+                    placeholder="example.com:443"
+                  />
                 </Field>
                 <Field label="PrivateKey">
                   <Text value={proto.realityPrivateKey} onChange={(v) => set({ realityPrivateKey: v })} />
@@ -269,8 +278,9 @@ export function ServerDialog({
 
         {/* Shadowsocks */}
         {type === 'shadowsocks' && (
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-4 rounded-2xl bg-surface-container/70 p-4">
+            <div className="text-xs font-semibold tracking-wider text-primary uppercase">Shadowsocks 配置</div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="加密方式">
                 <SelectField
                   value={proto.cipher}
@@ -300,7 +310,7 @@ export function ServerDialog({
             </div>
 
             {proto.ssPlugin === 'obfs' && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="混淆模式">
                   <SelectField
                     value={proto.obfsMode}
@@ -317,7 +327,7 @@ export function ServerDialog({
               </div>
             )}
             {proto.ssPlugin === 'v2ray-plugin' && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="模式">
                   <SelectField
                     value={proto.v2Mode}
@@ -331,13 +341,14 @@ export function ServerDialog({
                 <Field label="Path">
                   <Text value={proto.v2Path} onChange={(v) => set({ v2Path: v })} placeholder="/" />
                 </Field>
-                <label className="flex items-end gap-2 pb-2 text-sm">
-                  <Switch checked={proto.v2Tls} onCheckedChange={(v) => set({ v2Tls: v })} /> TLS
+                <label className="flex items-center justify-between rounded-xl bg-surface-container-high/70 px-3.5 py-2 text-sm">
+                  <span>TLS</span>
+                  <Switch checked={proto.v2Tls} onCheckedChange={(v) => set({ v2Tls: v })} />
                 </label>
               </div>
             )}
             {proto.ssPlugin === 'shadow-tls' && (
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <Field label="Host">
                   <Text value={proto.stHost} onChange={(v) => set({ stHost: v })} />
                 </Field>
@@ -350,7 +361,7 @@ export function ServerDialog({
               </div>
             )}
             {proto.ssPlugin === 'restls' && (
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <Field label="Host">
                   <Text value={proto.rsHost} onChange={(v) => set({ rsHost: v })} />
                 </Field>
@@ -367,8 +378,9 @@ export function ServerDialog({
 
         {/* Hysteria */}
         {type === 'hysteria' && (
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-3 gap-4">
+          <div className="flex flex-col gap-4 rounded-2xl bg-surface-container/70 p-4">
+            <div className="text-xs font-semibold tracking-wider text-primary uppercase">Hysteria 配置</div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Field label="版本">
                 <SelectField
                   value={String(proto.hyVersion)}
@@ -390,7 +402,7 @@ export function ServerDialog({
                 />
               </Field>
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Field label="上行带宽（Mbps）">
                 <Text value={proto.upMbps} onChange={(v) => set({ upMbps: v })} type="number" />
               </Field>
@@ -401,35 +413,39 @@ export function ServerDialog({
                 <Text value={proto.obfsPassword} onChange={(v) => set({ obfsPassword: v })} />
               </Field>
             </div>
-            <label className="flex items-center gap-2 text-sm">
-              <Switch checked={proto.obfsOpen} onCheckedChange={(v) => set({ obfsOpen: v })} /> 启用混淆（obfs）
+            <label className="flex items-center justify-between rounded-xl bg-surface-container-high/70 px-3.5 py-2.5 text-sm">
+              <span>启用混淆（obfs）</span>
+              <Switch checked={proto.obfsOpen} onCheckedChange={(v) => set({ obfsOpen: v })} />
             </label>
           </div>
         )}
 
         {/* TUIC */}
         {type === 'tuic' && (
-          <div className="grid grid-cols-3 gap-4">
-            <Field label="版本">
-              <SelectField
-                value={String(proto.tuicVersion)}
-                onChange={(v) => set({ tuicVersion: Number(v) })}
-                options={[['5', 'TUIC v5']]}
-              />
-            </Field>
-            <Field label="SNI / server_name">
-              <Text value={proto.tuicSni} onChange={(v) => set({ tuicSni: v })} placeholder="example.com" />
-            </Field>
-            <Field label="拥塞控制">
-              <SelectField
-                value={proto.congestion}
-                onChange={(v) => set({ congestion: v })}
-                options={[
-                  ['bbr', 'bbr'],
-                  ['cubic', 'cubic'],
-                ]}
-              />
-            </Field>
+          <div className="flex flex-col gap-3 rounded-2xl bg-surface-container/70 p-4">
+            <div className="text-xs font-semibold tracking-wider text-primary uppercase">TUIC 配置</div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <Field label="版本">
+                <SelectField
+                  value={String(proto.tuicVersion)}
+                  onChange={(v) => set({ tuicVersion: Number(v) })}
+                  options={[['5', 'TUIC v5']]}
+                />
+              </Field>
+              <Field label="SNI / server_name">
+                <Text value={proto.tuicSni} onChange={(v) => set({ tuicSni: v })} placeholder="example.com" />
+              </Field>
+              <Field label="拥塞控制">
+                <SelectField
+                  value={proto.congestion}
+                  onChange={(v) => set({ congestion: v })}
+                  options={[
+                    ['bbr', 'bbr'],
+                    ['cubic', 'cubic'],
+                  ]}
+                />
+              </Field>
+            </div>
           </div>
         )}
 
