@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Copy, Pencil, Plus, RefreshCw, Rss, Trash2 } from 'lucide-react';
 import { api, type Subscription, type User } from '@/lib/api';
 
@@ -164,94 +163,92 @@ export function SubsView() {
     }
   }
 
+  const userMap = useMemo(() => new Map(users.map((u) => [u.id, u])), [users]);
+
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container">
-            <Rss className="size-5" />
+    <div className="flex flex-col gap-4">
+      {/* Top Bento Header Row */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="bento-tile flex flex-wrap items-center justify-between gap-4 lg:col-span-8">
+          <div className="flex items-start gap-3.5">
+            <div className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container">
+              <Rss className="size-5" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold tracking-tight">订阅</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                按客户端 UA 自动输出 Clash / sing-box / URI 格式，可加 ?flag= 强制指定。
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">订阅</h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              订阅链接按客户端 UA 自动输出 Clash / sing-box / URI 格式，可加 ?flag= 强制指定。
-            </p>
+          <Button
+            size="lg"
+            className="cursor-pointer shadow-sm"
+            onClick={() => {
+              if (!users.length) {
+                toast.error('请先创建用户凭据');
+                return;
+              }
+              setEditing(null);
+              setDialogOpen(true);
+            }}
+          >
+            <Plus /> 新建订阅
+          </Button>
+        </div>
+
+        <div className="bento-tile flex flex-col justify-between gap-2 lg:col-span-4">
+          <span className="text-xs font-medium text-muted-foreground">URL 参数筛选</span>
+          <div className="flex flex-wrap gap-1.5 text-[11px]">
+            <code className="rounded-lg bg-surface-container px-2 py-1 font-mono">?types=vless</code>
+            <code className="rounded-lg bg-surface-container px-2 py-1 font-mono">?filter=香港</code>
+            <code className="rounded-lg bg-surface-container px-2 py-1 font-mono">?flag=clash</code>
           </div>
         </div>
-        <Button
-          size="lg"
-          className="cursor-pointer shadow-sm"
-          onClick={() => {
-            if (!users.length) {
-              toast.error('请先创建用户凭据');
-              return;
-            }
-            setEditing(null);
-            setDialogOpen(true);
-          }}
-        >
-          <Plus /> 新建订阅
-        </Button>
       </div>
 
-      <div className="overflow-hidden rounded-[24px] bg-surface-container-low ring-1 ring-outline-variant/45">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-14">ID</TableHead>
-              <TableHead>名称</TableHead>
-              <TableHead>凭据</TableHead>
-              <TableHead>订阅链接</TableHead>
-              <TableHead className="text-right">操作</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {subs.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
-                  暂无订阅
-                </TableCell>
-              </TableRow>
-            )}
-            {subs.map((s) => (
-              <TableRow key={s.id}>
-                <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">{s.id}</TableCell>
-                <TableCell className="font-medium">{s.name}</TableCell>
-                <TableCell>
-                  <Badge variant="secondary" className="font-mono tabular-nums">
-                    #{s.user_id}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <code className="rounded-xl bg-surface-container px-2.5 py-1 font-mono text-xs text-muted-foreground">
-                    {subUrl(s.token)}
-                  </code>
-                </TableCell>
-                <TableCell className="text-right">
+      {/* Bento Subscription Cards Grid */}
+      {subs.length === 0 ? (
+        <div className="bento-tile flex flex-col items-center justify-center gap-3 py-14 text-center">
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-surface-container text-muted-foreground">
+            <Rss className="size-5" />
+          </div>
+          <div className="text-sm text-muted-foreground">暂无订阅</div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {subs.map((s) => {
+            const owner = userMap.get(s.user_id);
+            const types = s.filter_json?.types ?? [];
+            const keywords = s.filter_json?.keywords ?? [];
+            const url = subUrl(s.token);
+
+            return (
+              <div key={s.id} className="bento-tile-interactive flex flex-col justify-between gap-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-lg bg-surface-container-highest px-2 py-0.5 font-mono text-xs font-medium text-muted-foreground tabular-nums">
+                      #{s.id}
+                    </span>
+                    <Badge variant="secondary" className="font-mono tabular-nums">
+                      凭据 #{s.user_id} {owner ? `· ${owner.email}` : ''}
+                    </Badge>
+                  </div>
                   <div className="inline-flex items-center gap-0.5">
                     <Button
                       variant="ghost"
-                      size="icon-sm"
-                      title="复制链接"
-                      className="cursor-pointer"
-                      onClick={() => copy(subUrl(s.token))}
-                    >
-                      <Copy />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
+                      size="icon-xs"
                       title="轮换 token"
-                      className="cursor-pointer"
+                      className="cursor-pointer text-muted-foreground hover:text-foreground"
                       onClick={() => rotate(s)}
                     >
                       <RefreshCw />
                     </Button>
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon-xs"
                       title="编辑"
-                      className="cursor-pointer"
+                      className="cursor-pointer text-muted-foreground hover:text-foreground"
                       onClick={() => {
                         setEditing(s);
                         setDialogOpen(true);
@@ -261,7 +258,7 @@ export function SubsView() {
                     </Button>
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon-xs"
                       title="删除"
                       className="cursor-pointer text-destructive hover:bg-error-container/60 hover:text-on-error-container"
                       onClick={() => remove(s)}
@@ -269,12 +266,45 @@ export function SubsView() {
                       <Trash2 />
                     </Button>
                   </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="truncate text-base font-semibold tracking-tight">{s.name}</h3>
+                  {(types.length > 0 || keywords.length > 0) && (
+                    <div className="flex flex-wrap gap-1.5 text-[11px]">
+                      {types.map((t) => (
+                        <Badge key={`t-${t}`} variant="tertiary" className="text-[11px]">
+                          {t}
+                        </Badge>
+                      ))}
+                      {keywords.map((k) => (
+                        <span
+                          key={`k-${k}`}
+                          className="rounded-md bg-surface-container px-2 py-0.5 text-muted-foreground"
+                        >
+                          {k}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 rounded-2xl bg-surface-container/80 px-3.5 py-2.5">
+                  <code className="truncate font-mono text-xs text-muted-foreground">{url}</code>
+                  <Button
+                    variant="tonal"
+                    size="sm"
+                    className="h-7 shrink-0 cursor-pointer px-2.5 text-xs"
+                    onClick={() => copy(url)}
+                  >
+                    <Copy className="size-3.5" /> 复制
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <SubDialog
         key={editing?.id ?? 'new'}

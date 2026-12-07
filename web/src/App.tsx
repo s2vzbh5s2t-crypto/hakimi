@@ -2,19 +2,21 @@ import { useEffect, useState } from 'react';
 import { ThemeProvider, useTheme } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
-import { KeyRound, LogOut, Moon, Rss, Server, Settings, Sparkles, Sun } from 'lucide-react';
+import { KeyRound, LayoutGrid, LogOut, Moon, Rss, Server, Settings, Sparkles, Sun } from 'lucide-react';
 import { cn } from 'cn';
 import { api } from '@/lib/api';
 import { AuthView } from '@/views/auth';
+import { OverviewView } from '@/views/overview';
 import { ServersView } from '@/views/servers';
 import { UsersView } from '@/views/users';
 import { SubsView } from '@/views/subs';
 import { SettingsView } from '@/views/settings';
 
 type Stage = 'loading' | 'auth' | 'main';
-type TabId = 'servers' | 'users' | 'subs' | 'settings';
+type TabId = 'overview' | 'servers' | 'users' | 'subs' | 'settings';
 
 const NAV_ITEMS: { id: TabId; label: string; shortLabel: string; icon: typeof Server }[] = [
+  { id: 'overview', label: '总览', shortLabel: '总览', icon: LayoutGrid },
   { id: 'servers', label: '节点', shortLabel: '节点', icon: Server },
   { id: 'users', label: '用户凭据', shortLabel: '凭据', icon: KeyRound },
   { id: 'subs', label: '订阅', shortLabel: '订阅', icon: Rss },
@@ -33,11 +35,11 @@ function ThemeToggleButton({ className }: { className?: string }) {
     <Button
       variant="ghost"
       size="icon"
-      title={isDark ? '切换到浅色模式 (快捷键 D)' : '切换到深色模式 (快捷键 D)'}
-      className={cn('cursor-pointer text-muted-foreground hover:text-foreground', className)}
+      title={isDark ? '切换到浅色模式' : '切换到深色模式'}
+      className={cn('cursor-pointer rounded-full text-muted-foreground hover:text-foreground', className)}
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
     >
-      {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+      {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </Button>
   );
 }
@@ -45,7 +47,7 @@ function ThemeToggleButton({ className }: { className?: string }) {
 function Panel() {
   const [stage, setStage] = useState<Stage>('loading');
   const [configured, setConfigured] = useState(false);
-  const [tab, setTab] = useState<TabId>('servers');
+  const [tab, setTab] = useState<TabId>('overview');
 
   useEffect(() => {
     api<{ configured: boolean; authed: boolean }>('/api/admin/me')
@@ -82,18 +84,30 @@ function Panel() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-surface md:flex-row">
-      {/* Desktop M3 Navigation Rail */}
-      <aside className="sticky top-0 z-40 hidden h-svh w-24 shrink-0 flex-col items-center justify-between border-r border-outline-variant/40 bg-surface-container-low py-5 md:flex">
-        <div className="flex flex-col items-center gap-6">
-          <div
-            className="flex size-12 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container shadow-xs"
-            title="Hakimi · 节点中枢"
+    <div className="relative min-h-svh bg-surface">
+      {/* Top Bento Navigation Bar */}
+      <header className="sticky top-0 z-40 border-b border-outline-variant/35 bg-surface/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          {/* Brand */}
+          <button
+            type="button"
+            onClick={() => setTab('overview')}
+            className="flex cursor-pointer items-center gap-2.5 text-left outline-none"
           >
-            <Sparkles className="size-5" />
-          </div>
+            <div className="flex size-9 items-center justify-center rounded-xl bg-primary-container text-on-primary-container shadow-xs">
+              <Sparkles className="size-4" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-base font-bold tracking-tight">Hakimi</span>
+              <span className="hidden text-xs text-muted-foreground sm:inline">节点中枢</span>
+            </div>
+          </button>
 
-          <nav className="flex flex-col items-center gap-2.5" aria-label="主导航">
+          {/* Desktop Segmented Pill Nav */}
+          <nav
+            className="hidden items-center gap-1 rounded-full border border-outline-variant/45 bg-surface-container-low p-1 shadow-xs md:flex"
+            aria-label="主导航"
+          >
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -102,82 +116,49 @@ function Panel() {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className="group flex w-20 cursor-pointer flex-col items-center gap-1 rounded-2xl py-1 outline-none"
+                  className={cn(
+                    'flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200',
+                    active
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-muted-foreground hover:bg-surface-container hover:text-foreground',
+                  )}
                 >
-                  <span
-                    className={cn(
-                      'flex h-8 w-14 items-center justify-center rounded-full transition-all duration-200 ease-[var(--ease-spring)]',
-                      active
-                        ? 'bg-secondary-container text-on-secondary-container shadow-xs'
-                        : 'text-muted-foreground group-hover:bg-surface-container-high group-hover:text-foreground group-active:scale-95',
-                    )}
-                  >
-                    <Icon className="size-[19px]" />
-                  </span>
-                  <span
-                    className={cn(
-                      'text-[11px] leading-tight transition-colors',
-                      active ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground',
-                    )}
-                  >
-                    {item.shortLabel}
-                  </span>
+                  <Icon className="size-3.5" />
+                  <span>{item.label}</span>
                 </button>
               );
             })}
           </nav>
-        </div>
 
-        <div className="flex flex-col items-center gap-2">
-          <ThemeToggleButton />
-          <Button
-            variant="ghost"
-            size="icon"
-            title="退出登录"
-            className="cursor-pointer text-muted-foreground hover:bg-error-container/60 hover:text-on-error-container"
-            onClick={logout}
-          >
-            <LogOut className="size-5" />
-          </Button>
-        </div>
-      </aside>
-
-      {/* Mobile Top App Bar */}
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-outline-variant/40 bg-surface-container-low/90 px-4 py-3 backdrop-blur-md md:hidden">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-primary-container text-on-primary-container">
-            <Sparkles className="size-4" />
+          {/* Actions Pill */}
+          <div className="flex items-center gap-1 rounded-full border border-outline-variant/45 bg-surface-container-low p-1">
+            <ThemeToggleButton className="size-8" />
+            <Button
+              variant="ghost"
+              size="icon"
+              title="退出登录"
+              className="size-8 cursor-pointer rounded-full text-muted-foreground hover:bg-error-container/60 hover:text-on-error-container"
+              onClick={logout}
+            >
+              <LogOut className="size-4" />
+            </Button>
           </div>
-          <div className="text-base font-semibold tracking-tight">
-            Hakimi <span className="font-normal text-muted-foreground">· 节点中枢</span>
-          </div>
-        </div>
-        <div className="flex items-center gap-1">
-          <ThemeToggleButton className="size-9" />
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="退出"
-            className="cursor-pointer text-muted-foreground hover:text-destructive"
-            onClick={logout}
-          >
-            <LogOut className="size-4" />
-          </Button>
         </div>
       </header>
 
-      {/* Main Content Canvas */}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:px-8 sm:py-8">
+      {/* Main Bento Canvas */}
+      <main className="mx-auto w-full max-w-7xl px-4 pt-5 pb-24 sm:px-6 sm:py-7 lg:px-8">
         {/* key 保证切回标签时重新拉取数据 */}
+        {tab === 'overview' && <OverviewView key="overview" onNavigate={setTab} />}
         {tab === 'servers' && <ServersView key="servers" />}
         {tab === 'users' && <UsersView key="users" />}
         {tab === 'subs' && <SubsView key="subs" />}
         {tab === 'settings' && <SettingsView key="settings" />}
       </main>
 
-      {/* Mobile Bottom M3 Navigation Bar */}
+      {/* Mobile Floating Bottom Navigation */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-outline-variant/40 bg-surface-container-low/95 px-2 py-2 backdrop-blur-md md:hidden"
+        className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-full border border-outline-variant/50 bg-surface-container-low/95 p-1.5 shadow-lg backdrop-blur-xl md:hidden"
         aria-label="主导航"
       >
         {NAV_ITEMS.map((item) => {
@@ -188,26 +169,15 @@ function Panel() {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className="flex flex-1 cursor-pointer flex-col items-center gap-1 py-0.5 outline-none"
+              className={cn(
+                'flex flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] transition-all',
+                active
+                  ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
+                  : 'text-muted-foreground font-medium',
+              )}
             >
-              <span
-                className={cn(
-                  'flex h-7 w-14 items-center justify-center rounded-full transition-all duration-200 ease-[var(--ease-spring)]',
-                  active
-                    ? 'bg-secondary-container text-on-secondary-container'
-                    : 'text-muted-foreground active:scale-95',
-                )}
-              >
-                <Icon className="size-[18px]" />
-              </span>
-              <span
-                className={cn(
-                  'text-[11px] leading-tight',
-                  active ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground',
-                )}
-              >
-                {item.shortLabel}
-              </span>
+              <Icon className="size-4" />
+              <span>{item.shortLabel}</span>
             </button>
           );
         })}

@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Copy, Pencil, Plus, Server as ServerIcon, Trash2 } from 'lucide-react';
 import { api, type Server } from '@/lib/api';
 import { ServerDialog } from '@/components/server-dialog';
@@ -15,6 +14,7 @@ function protoBadgeVariant(type: string): 'default' | 'secondary' | 'tertiary' {
 
 export function ServersView() {
   const [servers, setServers] = useState<Server[]>([]);
+  const [filterType, setFilterType] = useState<string>('all');
   const [editing, setEditing] = useState<Server | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -50,100 +50,166 @@ export function ServersView() {
     }
   }
 
+  const types = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of servers) counts.set(s.type, (counts.get(s.type) ?? 0) + 1);
+    return Array.from(counts.entries());
+  }, [servers]);
+
+  const visibleServers = useMemo(
+    () => (filterType === 'all' ? servers : servers.filter((s) => s.type === filterType)),
+    [servers, filterType],
+  );
+
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="flex size-11 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container">
-            <ServerIcon className="size-5" />
+    <div className="flex flex-col gap-4">
+      {/* Top Bento Header Row */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="bento-tile flex flex-wrap items-center justify-between gap-4 lg:col-span-7">
+          <div className="flex items-center gap-3.5">
+            <div className="flex size-11 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container">
+              <ServerIcon className="size-5" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold tracking-tight">节点</h2>
+              <p className="text-xs text-muted-foreground">管理代理节点与协议传输配置，NodeID 即卡片左上角数字</p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">节点</h2>
-            <p className="text-sm text-muted-foreground">管理代理节点与协议传输配置</p>
+          <Button
+            size="lg"
+            className="cursor-pointer shadow-sm"
+            onClick={() => {
+              setEditing(null);
+              setDialogOpen(true);
+            }}
+          >
+            <Plus /> 新建节点
+          </Button>
+        </div>
+
+        <div className="bento-tile flex flex-col justify-between gap-3 lg:col-span-5">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>协议筛选</span>
+            <span className="font-mono tabular-nums">共 {servers.length} 个节点</span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setFilterType('all')}
+              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                filterType === 'all'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-surface-container text-muted-foreground hover:bg-surface-container-high hover:text-foreground'
+              }`}
+            >
+              全部 ({servers.length})
+            </button>
+            {types.map(([t, count]) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setFilterType(t)}
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                  filterType === t
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-surface-container text-muted-foreground hover:bg-surface-container-high hover:text-foreground'
+                }`}
+              >
+                {t} ({count})
+              </button>
+            ))}
           </div>
         </div>
-        <Button
-          size="lg"
-          className="cursor-pointer shadow-sm"
-          onClick={() => {
-            setEditing(null);
-            setDialogOpen(true);
-          }}
-        >
-          <Plus /> 新建节点
-        </Button>
       </div>
 
-      <div className="overflow-hidden rounded-[24px] bg-surface-container-low ring-1 ring-outline-variant/45">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-14">ID</TableHead>
-              <TableHead>名称</TableHead>
-              <TableHead>类型</TableHead>
-              <TableHead>地址</TableHead>
-              <TableHead>端口</TableHead>
-              <TableHead>服务端口</TableHead>
-              <TableHead className="text-right">操作</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {servers.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
-                  暂无节点，点右上角新建
-                </TableCell>
-              </TableRow>
-            )}
-            {servers.map((s) => (
-              <TableRow key={s.id}>
-                <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">{s.id}</TableCell>
-                <TableCell className="font-medium">{s.name}</TableCell>
-                <TableCell>
+      {/* Bento Node Cards Grid */}
+      {visibleServers.length === 0 ? (
+        <div className="bento-tile flex flex-col items-center justify-center gap-3 py-14 text-center">
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-surface-container text-muted-foreground">
+            <ServerIcon className="size-5" />
+          </div>
+          <div className="text-sm text-muted-foreground">
+            {servers.length === 0 ? '暂无节点，点右上角新建' : '当前筛选下没有节点'}
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {visibleServers.map((s) => (
+            <div key={s.id} className="bento-tile-interactive flex flex-col justify-between gap-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="rounded-lg bg-surface-container-highest px-2 py-0.5 font-mono text-xs font-medium text-muted-foreground tabular-nums">
+                    #{s.id}
+                  </span>
                   <Badge variant={protoBadgeVariant(s.type)}>{s.type}</Badge>
-                </TableCell>
-                <TableCell className="font-mono text-xs text-muted-foreground">{s.host}</TableCell>
-                <TableCell className="font-mono text-xs tabular-nums">{s.port}</TableCell>
-                <TableCell className="font-mono text-xs tabular-nums">{s.server_port}</TableCell>
-                <TableCell className="text-right">
-                  <div className="inline-flex items-center gap-0.5">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="复制此节点"
-                      className="cursor-pointer"
-                      onClick={() => duplicate(s)}
-                    >
-                      <Copy />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="编辑"
-                      className="cursor-pointer"
-                      onClick={() => {
-                        setEditing(s);
-                        setDialogOpen(true);
-                      }}
-                    >
-                      <Pencil />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="删除"
-                      className="cursor-pointer text-destructive hover:bg-error-container/60 hover:text-on-error-container"
-                      onClick={() => remove(s)}
-                    >
-                      <Trash2 />
-                    </Button>
+                </div>
+                <div className="inline-flex items-center gap-0.5">
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    title="复制此节点"
+                    className="cursor-pointer text-muted-foreground hover:text-foreground"
+                    onClick={() => duplicate(s)}
+                  >
+                    <Copy />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    title="编辑"
+                    className="cursor-pointer text-muted-foreground hover:text-foreground"
+                    onClick={() => {
+                      setEditing(s);
+                      setDialogOpen(true);
+                    }}
+                  >
+                    <Pencil />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    title="删除"
+                    className="cursor-pointer text-destructive hover:bg-error-container/60 hover:text-on-error-container"
+                    onClick={() => remove(s)}
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <h3 className="truncate text-base font-semibold tracking-tight">{s.name}</h3>
+                {s.tags?.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {s.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-md bg-surface-container px-2 py-0.5 text-[11px] text-muted-foreground"
+                      >
+                        {tag}
+                      </span>
+                    ))}
                   </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 rounded-2xl bg-surface-container/80 p-3 text-xs">
+                <div className="col-span-2 min-w-0">
+                  <div className="text-[10px] text-muted-foreground">连接地址</div>
+                  <div className="truncate font-mono text-foreground/90">{s.host}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-muted-foreground">端口 / 服务</div>
+                  <div className="font-mono text-foreground/90 tabular-nums">
+                    {s.port}
+                    {String(s.server_port) !== String(s.port) ? ` → ${s.server_port}` : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <ServerDialog
         key={editing?.id ?? 'new'}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Copy, KeyRound, Pencil, Plus, Trash2 } from 'lucide-react';
 import { api, type User } from '@/lib/api';
 
@@ -112,106 +111,114 @@ export function UsersView() {
     }
   }
 
+  const enabledCount = useMemo(() => users.filter((u) => u.enabled !== 0).length, [users]);
+
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container">
-            <KeyRound className="size-5" />
+    <div className="flex flex-col gap-4">
+      {/* Top Bento Header Row */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="bento-tile flex flex-wrap items-center justify-between gap-4 lg:col-span-8">
+          <div className="flex items-start gap-3.5">
+            <div className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container">
+              <KeyRound className="size-5" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold tracking-tight">用户凭据</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                一份凭据 = 一个 UUID，trojan/SS 密码由它派生。按订阅或设备分开创建，丢失单独作废。
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">用户凭据</h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              一份凭据 = 一个 UUID，trojan/SS 密码由它派生。按订阅或设备分开创建，丢失单独作废。
-            </p>
+          <Button
+            size="lg"
+            className="cursor-pointer shadow-sm"
+            onClick={() => {
+              setEditing(null);
+              setDialogOpen(true);
+            }}
+          >
+            <Plus /> 新建凭据
+          </Button>
+        </div>
+
+        <div className="bento-tile grid grid-cols-2 gap-3 lg:col-span-4">
+          <div className="flex flex-col justify-center rounded-2xl bg-surface-container/80 px-4 py-2.5">
+            <span className="text-xs text-muted-foreground">已启用</span>
+            <span className="text-2xl font-bold tracking-tight text-tertiary tabular-nums">{enabledCount}</span>
+          </div>
+          <div className="flex flex-col justify-center rounded-2xl bg-surface-container/80 px-4 py-2.5">
+            <span className="text-xs text-muted-foreground">总凭据</span>
+            <span className="text-2xl font-bold tracking-tight tabular-nums">{users.length}</span>
           </div>
         </div>
-        <Button
-          size="lg"
-          className="cursor-pointer shadow-sm"
-          onClick={() => {
-            setEditing(null);
-            setDialogOpen(true);
-          }}
-        >
-          <Plus /> 新建凭据
-        </Button>
       </div>
 
-      <div className="overflow-hidden rounded-[24px] bg-surface-container-low ring-1 ring-outline-variant/45">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-14">ID</TableHead>
-              <TableHead>备注</TableHead>
-              <TableHead>UUID</TableHead>
-              <TableHead>状态</TableHead>
-              <TableHead className="text-right">操作</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {users.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
-                  暂无凭据
-                </TableCell>
-              </TableRow>
-            )}
-            {users.map((u) => (
-              <TableRow key={u.id}>
-                <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">{u.id}</TableCell>
-                <TableCell className="font-medium">{u.email}</TableCell>
-                <TableCell>
-                  <div className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container px-2.5 py-1">
-                    <code className="font-mono text-xs text-foreground/85">{u.uuid}</code>
-                    <Button
-                      variant="ghost"
-                      size="icon-xs"
-                      title="复制 UUID"
-                      className="cursor-pointer"
-                      onClick={() => copy(u.uuid)}
-                    >
-                      <Copy />
-                    </Button>
-                  </div>
-                </TableCell>
-                <TableCell>
+      {/* Bento Credential Cards Grid */}
+      {users.length === 0 ? (
+        <div className="bento-tile flex flex-col items-center justify-center gap-3 py-14 text-center">
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-surface-container text-muted-foreground">
+            <KeyRound className="size-5" />
+          </div>
+          <div className="text-sm text-muted-foreground">暂无凭据</div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {users.map((u) => (
+            <div key={u.id} className="bento-tile-interactive flex flex-col justify-between gap-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="rounded-lg bg-surface-container-highest px-2 py-0.5 font-mono text-xs font-medium text-muted-foreground tabular-nums">
+                    #{u.id}
+                  </span>
                   {u.enabled ? (
                     <Badge variant="tertiary">启用</Badge>
                   ) : (
                     <Badge variant="secondary">停用</Badge>
                   )}
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="inline-flex items-center gap-0.5">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="编辑"
-                      className="cursor-pointer"
-                      onClick={() => {
-                        setEditing(u);
-                        setDialogOpen(true);
-                      }}
-                    >
-                      <Pencil />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="删除"
-                      className="cursor-pointer text-destructive hover:bg-error-container/60 hover:text-on-error-container"
-                      onClick={() => remove(u)}
-                    >
-                      <Trash2 />
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+                </div>
+                <div className="inline-flex items-center gap-0.5">
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    title="编辑"
+                    className="cursor-pointer text-muted-foreground hover:text-foreground"
+                    onClick={() => {
+                      setEditing(u);
+                      setDialogOpen(true);
+                    }}
+                  >
+                    <Pencil />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    title="删除"
+                    className="cursor-pointer text-destructive hover:bg-error-container/60 hover:text-on-error-container"
+                    onClick={() => remove(u)}
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="truncate text-base font-semibold tracking-tight">{u.email || `凭据 #${u.id}`}</div>
+
+              <div className="flex items-center justify-between gap-2 rounded-2xl bg-surface-container/80 px-3.5 py-2.5">
+                <code className="truncate font-mono text-xs text-foreground/85">{u.uuid}</code>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  title="复制 UUID"
+                  className="shrink-0 cursor-pointer"
+                  onClick={() => copy(u.uuid)}
+                >
+                  <Copy />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <UserDialog
         key={editing?.id ?? 'new'}
