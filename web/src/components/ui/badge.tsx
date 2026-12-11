@@ -4,22 +4,18 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 
 const badgeVariants = cva(
-  "group/badge inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2.5 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1 rounded-base border-2 border-border px-2 py-0.5 text-xs font-base whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {
-        default: "bg-primary-container text-on-primary-container",
-        secondary:
-          "bg-secondary-container text-on-secondary-container",
-        tertiary:
-          "bg-tertiary-container text-on-tertiary-container",
-        destructive:
-          "bg-error-container text-on-error-container",
-        outline:
-          "border-outline-variant text-foreground",
+        default: "bg-main text-main-foreground",
+        secondary: "bg-secondary-background text-foreground",
+        tertiary: "bg-tertiary-container text-on-tertiary-container",
+        destructive: "bg-destructive text-destructive-foreground",
+        outline: "bg-secondary-background text-foreground",
         ghost:
-          "hover:bg-surface-container-high hover:text-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+          "border-transparent bg-transparent text-muted-foreground hover:border-border hover:bg-secondary-background",
+        link: "border-transparent bg-transparent text-main underline-offset-4 hover:underline",
       },
     },
     defaultVariants: {
