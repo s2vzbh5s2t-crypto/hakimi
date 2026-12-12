@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react"
 import { cn } from "cn"
+import { AnimatePresence, motion } from "motion/react"
 import { api } from "@/lib/api"
 import { AuthView } from "@/views/auth"
 import { OverviewView } from "@/views/overview"
@@ -205,14 +206,36 @@ function Panel() {
         </header>
 
         <main className="mx-auto w-full max-w-7xl px-4 pt-5 pb-10 sm:px-6 sm:pt-7 lg:px-8">
-          {/* key 保证切回标签时重新拉取数据 */}
-          {tab === "overview" && (
-            <OverviewView key="overview" onNavigate={navigate} />
-          )}
-          {tab === "servers" && <ServersView key="servers" />}
-          {tab === "users" && <UsersView key="users" />}
-          {tab === "subs" && <SubsView key="subs" />}
-          {tab === "settings" && <SettingsView key="settings" />}
+          {/* key 保证切回标签时重新拉取数据；mode=wait 让旧视图退场后再进场 */}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                transition: {
+                  type: "spring",
+                  stiffness: 520,
+                  damping: 40,
+                  mass: 0.7,
+                },
+              }}
+              exit={{
+                opacity: 0,
+                y: -10,
+                transition: { duration: 0.12, ease: "easeIn" },
+              }}
+            >
+              {tab === "overview" && (
+                <OverviewView key="overview" onNavigate={navigate} />
+              )}
+              {tab === "servers" && <ServersView key="servers" />}
+              {tab === "users" && <UsersView key="users" />}
+              {tab === "subs" && <SubsView key="subs" />}
+              {tab === "settings" && <SettingsView key="settings" />}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
     </div>

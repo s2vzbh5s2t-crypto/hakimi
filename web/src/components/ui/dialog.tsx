@@ -1,14 +1,44 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Dialog as DialogPrimitive } from "radix-ui"
+import { AnimatePresence, motion } from "motion/react"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
+/** 供 DialogContent 读取当前 open 状态，驱动 AnimatePresence 进出场 */
+const DialogContext = React.createContext<{ open: boolean }>({ open: false })
+
 function Dialog({
+  open: openProp,
+  onOpenChange,
+  defaultOpen,
+  children,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(
+    defaultOpen ?? false
+  )
+  const isControlled = openProp !== undefined
+  const open = isControlled ? openProp : uncontrolledOpen
+
+  const handleOpenChange = (next: boolean) => {
+    if (!isControlled) setUncontrolledOpen(next)
+    onOpenChange?.(next)
+  }
+
+  return (
+    <DialogContext.Provider value={React.useMemo(() => ({ open }), [open])}>
+      <DialogPrimitive.Root
+        data-slot="dialog"
+        open={open}
+        onOpenChange={handleOpenChange}
+        {...props}
+      >
+        {children}
+      </DialogPrimitive.Root>
+    </DialogContext.Provider>
+  )
 }
 
 function DialogTrigger({
@@ -18,9 +48,17 @@ function DialogTrigger({
 }
 
 function DialogPortal({
+  forceMount = true,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
+  // forceMount：关闭时 portal 不立即卸载，交给 AnimatePresence 播完退场动画
+  return (
+    <DialogPrimitive.Portal
+      data-slot="dialog-portal"
+      forceMount={forceMount}
+      {...props}
+    />
+  )
 }
 
 function DialogClose({
@@ -36,12 +74,18 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 isolate z-50 bg-black/60 duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
-        className
-      )}
+      forceMount
+      asChild
       {...props}
-    />
+    >
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.15 }}
+        className={cn("fixed inset-0 isolate z-50 bg-black/60", className)}
+      />
+    </DialogPrimitive.Overlay>
   )
 }
 
@@ -53,31 +97,53 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const { open } = React.useContext(DialogContext)
+
   return (
     <DialogPortal>
-      <DialogOverlay />
-      <DialogPrimitive.Content
-        data-slot="dialog-content"
-        className={cn(
-          "nb-card fixed top-1/2 left-1/2 z-50 grid max-h-[88vh] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto bg-secondary-background p-6 text-sm text-popover-foreground shadow-[10px_10px_0px_0px_var(--border)] duration-150 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-          className
-        )}
-        {...props}
-      >
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <Button
-              variant="ghost"
-              className="absolute top-4 right-4 cursor-pointer"
-              size="icon-xs"
+      <AnimatePresence>
+        {open && (
+          <React.Fragment key="dialog-layer">
+            <DialogOverlay />
+            <DialogPrimitive.Content
+              data-slot="dialog-content"
+              forceMount
+              asChild
+              {...props}
             >
-              <XIcon />
-              <span className="sr-only">Close</span>
-            </Button>
-          </DialogPrimitive.Close>
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9, y: 14 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 460,
+                  damping: 34,
+                  mass: 0.8,
+                }}
+                className={cn(
+                  "nb-card fixed top-1/2 left-1/2 z-50 grid max-h-[88vh] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto bg-secondary-background p-6 text-sm text-popover-foreground shadow-[10px_10px_0px_0px_var(--border)] outline-none sm:max-w-sm",
+                  className
+                )}
+              >
+                {children}
+                {showCloseButton && (
+                  <DialogPrimitive.Close data-slot="dialog-close" asChild>
+                    <Button
+                      variant="ghost"
+                      className="absolute top-4 right-4 cursor-pointer"
+                      size="icon-xs"
+                    >
+                      <XIcon />
+                      <span className="sr-only">Close</span>
+                    </Button>
+                  </DialogPrimitive.Close>
+                )}
+              </motion.div>
+            </DialogPrimitive.Content>
+          </React.Fragment>
         )}
-      </DialogPrimitive.Content>
+      </AnimatePresence>
     </DialogPortal>
   )
 }
