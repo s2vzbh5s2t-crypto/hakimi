@@ -21,6 +21,7 @@ import {
   type Subscription,
   type User,
 } from "@/lib/api"
+import { HeroBanner } from "@/components/hero-banner"
 
 type TabId = "overview" | "servers" | "users" | "subs" | "settings"
 
@@ -106,6 +107,8 @@ export function OverviewView({
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12">
+      {/* 0. 首图横幅 */}
+      <HeroBanner className="md:col-span-6 lg:col-span-12" />
       {/* 1. Hero */}
       <div className="nb-card relative flex flex-col overflow-hidden md:col-span-6 lg:col-span-5 lg:row-span-2">
         <div className="flex items-center justify-between gap-3 border-b-2 border-border bg-main px-5 py-4 text-main-foreground">
