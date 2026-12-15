@@ -44,6 +44,7 @@ export type Settings = {
   pull_interval: number
   clash_template: string
   clash_template_default: string
+  hero_image_api: string
 }
 
 export async function api<T>(

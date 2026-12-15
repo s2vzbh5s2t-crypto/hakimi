@@ -264,6 +264,9 @@ adminApi.delete('/api/admin/subscriptions/:id', adminAuth, async (c) => {
 
 /* ---------- 设置 ---------- */
 
+// 首图接口默认值：直接返回图片（image/*）的地址
+const DEFAULT_HERO_API = 'https://www.loliapi.com/acg/?size=1920x600';
+
 adminApi.get('/api/admin/settings', adminAuth, async (c) => {
   return c.json({
     data: {
@@ -273,6 +276,7 @@ adminApi.get('/api/admin/settings', adminAuth, async (c) => {
       pull_interval: await getSettingInt(c.env.DB, 'pull_interval', 60),
       clash_template: await getSetting(c.env.DB, 'clash_template', DEFAULT_CLASH_TEMPLATE),
       clash_template_default: DEFAULT_CLASH_TEMPLATE,
+      hero_image_api: await getSetting(c.env.DB, 'hero_image_api', DEFAULT_HERO_API),
     },
   });
 });
@@ -292,10 +296,16 @@ adminApi.put('/api/admin/settings', adminAuth, async (c) => {
     }
     await setSetting(c.env.DB, 'clash_template', body.clash_template);
   }
+  if (typeof body.hero_image_api === 'string') {
+    const hero = body.hero_image_api.trim();
+    // 留空恢复默认；填了必须是 http(s) 地址（浏览器直接拿它当 <img> 源）
+    if (hero && !/^https?:\/\/\S+$/.test(hero)) {
+      return c.json({ message: '首图接口必须是 http(s) 开头的完整地址' }, 422);
+    }
+    await setSetting(c.env.DB, 'hero_image_api', hero || DEFAULT_HERO_API);
+  }
   return c.json({ data: true });
 });
-
-// 轮换通信密钥（后端需同步更新 ApiKey）
 adminApi.post('/api/admin/settings/server-token/rotate', adminAuth, async (c) => {
   const token = randomHex(24);
   await setSetting(c.env.DB, 'server_token', token);

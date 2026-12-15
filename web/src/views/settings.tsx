@@ -18,6 +18,7 @@ export function SettingsView() {
   const [pullInterval, setPullInterval] = useState("60")
   const [pushInterval, setPushInterval] = useState("60")
   const [clashTemplate, setClashTemplate] = useState("")
+  const [heroApi, setHeroApi] = useState("")
 
   async function load() {
     try {
@@ -27,6 +28,7 @@ export function SettingsView() {
       setPullInterval(String(s.pull_interval))
       setPushInterval(String(s.push_interval))
       setClashTemplate(s.clash_template)
+      setHeroApi(s.hero_image_api)
     } catch (err) {
       toast.error((err as Error).message)
     }
@@ -78,6 +80,20 @@ export function SettingsView() {
     }
   }
 
+  async function saveHero() {
+    try {
+      await api("/api/admin/settings", {
+        method: "PUT",
+        body: { hero_image_api: heroApi },
+      })
+      toast.success("已保存")
+      // 重新拉取，让输入框回显后端归一化后的值（留空会存默认地址）
+      void Promise.resolve().then(load)
+    } catch (err) {
+      toast.error((err as Error).message)
+    }
+  }
+
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       {/* 1. Header */}
@@ -89,7 +105,7 @@ export function SettingsView() {
           <div>
             <h2 className="font-heading text-xl tracking-tight">系统设置</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              通信密钥、订阅路径、轮询频率与 Clash 模板
+              通信密钥、订阅路径、轮询频率、首图接口与 Clash 模板
             </p>
           </div>
         </div>
@@ -191,7 +207,36 @@ export function SettingsView() {
         </div>
       </div>
 
-      {/* 5. mihomo template */}
+      {/* 5. Hero image API */}
+      <div className="nb-card flex flex-col justify-between gap-4 p-5 lg:col-span-12">
+        <div>
+          <h3 className="font-heading text-base tracking-tight">首图接口</h3>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            总览页顶部横幅的数据源，填直接返回图片（image/*
+            ）的地址；留空恢复默认。保存后切到总览页生效。
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Input
+            className="min-w-72 flex-1 font-mono text-xs"
+            placeholder="https://…（留空用默认）"
+            value={heroApi}
+            onChange={(e) => setHeroApi(e.target.value)}
+          />
+          <Button className="cursor-pointer" onClick={saveHero}>
+            保存首图设置
+          </Button>
+          <Button
+            variant="outline"
+            className="cursor-pointer"
+            onClick={() => setHeroApi("")}
+          >
+            <RotateCcw /> 恢复默认
+          </Button>
+        </div>
+      </div>
+
+      {/* 6. mihomo template */}
       <div className="nb-card flex flex-col gap-4 p-5 lg:col-span-12">
         <div>
           <h3 className="font-heading text-base tracking-tight">
