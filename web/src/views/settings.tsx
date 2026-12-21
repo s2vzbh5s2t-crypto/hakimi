@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react"
-import { toast } from "sonner"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
+import { Button, TextArea, TextInput, Tile } from "@carbon/react"
 import {
   Copy,
-  RefreshCw,
-  RotateCcw,
+  Renew,
+  Reset,
   Settings as SettingsIcon,
-} from "lucide-react"
+} from "@carbon/icons-react"
+import { toast } from "@/components/toast"
 import { api, type Settings } from "@/lib/api"
+import { PageHeader } from "@/components/page-header"
 
 export function SettingsView() {
   const [settings, setSettings] = useState<Settings | null>(null)
@@ -95,191 +93,176 @@ export function SettingsView() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-      {/* 1. Header */}
-      <div className="nb-card flex flex-col justify-between gap-4 p-5 lg:col-span-4">
-        <div className="flex items-start gap-3.5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-base border-2 border-border bg-main text-main-foreground shadow-shadow">
-            <SettingsIcon className="size-5" />
-          </span>
+    <>
+      <PageHeader
+        icon={SettingsIcon}
+        title="系统设置"
+        description="通信密钥、订阅路径、轮询频率、首图接口与 Clash 模板。修改「订阅路径」或「轮询节奏」后记得点击保存按钮。"
+      />
+
+      <div className="hakimi-grid">
+        {/* 通信密钥 */}
+        <Tile className="hakimi-span-12 hakimi-tile">
           <div>
-            <h2 className="font-heading text-xl tracking-tight">系统设置</h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              通信密钥、订阅路径、轮询频率、首图接口与 Clash 模板
+            <h3 className="hakimi-card__title">通信密钥（后端 ApiKey）</h3>
+            <p className="hakimi-muted">
+              节点后端（XrayR / soga 等）配置里的 ApiKey 填这个值
             </p>
           </div>
-        </div>
-        <div className="nb-inset px-3.5 py-2.5 text-xs text-muted-foreground">
-          修改「订阅路径」或「轮询节奏」后记得点击右侧的保存按钮。
-        </div>
-      </div>
-
-      {/* 2. Backend ApiKey */}
-      <div className="nb-card flex flex-col justify-between gap-4 p-5 lg:col-span-8">
-        <div>
-          <h3 className="font-heading text-base tracking-tight">
-            通信密钥（后端 ApiKey）
-          </h3>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            节点后端（XrayR / soga 等）配置里的 ApiKey 填这个值
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <code className="nb-inset min-w-48 flex-1 px-4 py-3 font-mono text-xs break-all text-foreground">
-            {settings?.server_token ?? "…"}
-          </code>
-          <Button
-            variant="tonal"
-            className="cursor-pointer"
-            onClick={() =>
-              navigator.clipboard
-                .writeText(settings?.server_token ?? "")
-                .then(() => toast.success("已复制"))
-            }
-          >
-            <Copy /> 复制
-          </Button>
-          <Button
-            variant="destructive"
-            className="cursor-pointer"
-            onClick={rotateToken}
-          >
-            <RefreshCw /> 轮换
-          </Button>
-        </div>
-      </div>
-
-      {/* 3. Subscribe path */}
-      <div className="nb-card flex flex-col justify-between gap-4 p-5 lg:col-span-5">
-        <div>
-          <h3 className="font-heading text-base tracking-tight">订阅路径</h3>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            订阅链接形如 https://面板域名/&lt;订阅路径&gt;/&lt;token&gt;
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-muted-foreground">/</span>
-          <Input
-            className="max-w-44 font-mono"
-            value={subscribePath}
-            onChange={(e) => setSubscribePath(e.target.value)}
-          />
-          <span className="font-mono text-sm text-muted-foreground">
-            /&lt;token&gt;
-          </span>
-        </div>
-      </div>
-
-      {/* 4. Polling intervals */}
-      <div className="nb-card flex flex-col justify-between gap-4 p-5 lg:col-span-7">
-        <div>
-          <h3 className="font-heading text-base tracking-tight">
-            后端轮询节奏（下发 base_config）
-          </h3>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            秒。调大可降低 Cloudflare 免费档请求消耗
-          </p>
-        </div>
-        <div className="flex flex-wrap items-end gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label className="text-xs">pull_interval</Label>
-            <Input
-              type="number"
-              min={30}
-              className="max-w-32 tabular-nums"
-              value={pullInterval}
-              onChange={(e) => setPullInterval(e.target.value)}
-            />
+          <div className="hakimi-inline-form">
+            <div className="hakimi-inset hakimi-code-row hakimi-inline-form__grow">
+              <code className="hakimi-code">
+                {settings?.server_token ?? "…"}
+              </code>
+            </div>
+            <Button
+              kind="tertiary"
+              renderIcon={Copy}
+              onClick={() =>
+                navigator.clipboard
+                  .writeText(settings?.server_token ?? "")
+                  .then(() => toast.success("已复制"))
+              }
+            >
+              复制
+            </Button>
+            <Button kind="danger" renderIcon={Renew} onClick={rotateToken}>
+              轮换
+            </Button>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label className="text-xs">push_interval</Label>
-            <Input
-              type="number"
-              min={30}
-              className="max-w-32 tabular-nums"
-              value={pushInterval}
-              onChange={(e) => setPushInterval(e.target.value)}
-            />
+        </Tile>
+
+        {/* 订阅路径 */}
+        <Tile className="hakimi-span-6 hakimi-tile">
+          <div>
+            <h3 className="hakimi-card__title">订阅路径</h3>
+            <p className="hakimi-muted">
+              订阅链接形如 https://面板域名/&lt;订阅路径&gt;/&lt;token&gt;
+            </p>
           </div>
-          <Button className="cursor-pointer" onClick={saveGeneral}>
-            保存基础设置
-          </Button>
-        </div>
-      </div>
+          <div className="hakimi-path-row">
+            <span className="hakimi-muted hakimi-mono">/</span>
+            <TextInput
+              id="subscribe-path"
+              labelText="订阅路径"
+              hideLabel
+              className="hakimi-path-input"
+              value={subscribePath}
+              onChange={(e) => setSubscribePath(e.target.value)}
+            />
+            <span className="hakimi-muted hakimi-mono">/&lt;token&gt;</span>
+          </div>
+        </Tile>
 
-      {/* 5. Hero image API */}
-      <div className="nb-card flex flex-col justify-between gap-4 p-5 lg:col-span-12">
-        <div>
-          <h3 className="font-heading text-base tracking-tight">首图接口</h3>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            总览页顶部横幅的数据源，填直接返回图片（image/*
-            ）的地址；留空恢复默认。保存后切到总览页生效。
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Input
-            className="min-w-72 flex-1 font-mono text-xs"
-            placeholder="https://…（留空用默认）"
-            value={heroApi}
-            onChange={(e) => setHeroApi(e.target.value)}
+        {/* 轮询节奏 */}
+        <Tile className="hakimi-span-6 hakimi-tile">
+          <div>
+            <h3 className="hakimi-card__title">
+              后端轮询节奏（下发 base_config）
+            </h3>
+            <p className="hakimi-muted">
+              秒。调大可降低 Cloudflare 免费档请求消耗
+            </p>
+          </div>
+          <div className="hakimi-inline-form">
+            <div className="hakimi-inline-form__narrow">
+              <TextInput
+                id="pull-interval"
+                type="number"
+                labelText="pull_interval"
+                min={30}
+                value={pullInterval}
+                onChange={(e) => setPullInterval(e.target.value)}
+              />
+            </div>
+            <div className="hakimi-inline-form__narrow">
+              <TextInput
+                id="push-interval"
+                type="number"
+                labelText="push_interval"
+                min={30}
+                value={pushInterval}
+                onChange={(e) => setPushInterval(e.target.value)}
+              />
+            </div>
+            <Button kind="primary" onClick={saveGeneral}>
+              保存基础设置
+            </Button>
+          </div>
+        </Tile>
+
+        {/* 首图接口 */}
+        <Tile className="hakimi-span-12 hakimi-tile">
+          <div>
+            <h3 className="hakimi-card__title">首图接口</h3>
+            <p className="hakimi-muted">
+              总览页顶部横幅的数据源，填直接返回图片（image/*）的地址；留空恢复默认。保存后切到总览页生效。
+            </p>
+          </div>
+          <div className="hakimi-inline-form">
+            <div className="hakimi-inline-form__grow">
+              <TextInput
+                id="hero-api"
+                labelText="首图接口地址"
+                placeholder="https://…（留空用默认）"
+                value={heroApi}
+                onChange={(e) => setHeroApi(e.target.value)}
+              />
+            </div>
+            <Button kind="primary" onClick={saveHero}>
+              保存首图设置
+            </Button>
+            <Button
+              kind="tertiary"
+              renderIcon={Reset}
+              onClick={() => setHeroApi("")}
+            >
+              恢复默认
+            </Button>
+          </div>
+        </Tile>
+
+        {/* mihomo template */}
+        <Tile className="hakimi-span-12 hakimi-tile">
+          <div>
+            <h3 className="hakimi-card__title">mihomo（Clash）下发模板</h3>
+            <p className="hakimi-muted" style={{ lineHeight: 1.6 }}>
+              普通 YAML 配置（Xboard
+              同款语义，无需占位符）。渲染时自动：节点合并进{" "}
+              <code className="hakimi-code-inline">proxies</code>
+              、节点名追加进各策略组；策略组里写{" "}
+              <code className="hakimi-code-inline">/正则/</code>{" "}
+              条目可只放进匹配的节点（如{" "}
+              <code className="hakimi-code-inline">/香港|HK/</code>
+              ）；注入后为空的策略组自动移除。
+            </p>
+          </div>
+          <TextArea
+            id="clash-template"
+            labelText="模板 YAML"
+            hideLabel
+            rows={18}
+            className="hakimi-template-area"
+            spellCheck={false}
+            value={clashTemplate}
+            onChange={(e) => setClashTemplate(e.target.value)}
           />
-          <Button className="cursor-pointer" onClick={saveHero}>
-            保存首图设置
-          </Button>
-          <Button
-            variant="outline"
-            className="cursor-pointer"
-            onClick={() => setHeroApi("")}
-          >
-            <RotateCcw /> 恢复默认
-          </Button>
-        </div>
+          <div className="hakimi-inline-form">
+            <Button kind="primary" onClick={saveTemplate}>
+              保存模板
+            </Button>
+            <Button
+              kind="tertiary"
+              renderIcon={Reset}
+              onClick={() =>
+                setClashTemplate(settings?.clash_template_default ?? "")
+              }
+            >
+              恢复默认
+            </Button>
+          </div>
+        </Tile>
       </div>
-
-      {/* 6. mihomo template */}
-      <div className="nb-card flex flex-col gap-4 p-5 lg:col-span-12">
-        <div>
-          <h3 className="font-heading text-base tracking-tight">
-            mihomo（Clash）下发模板
-          </h3>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            普通 YAML 配置（Xboard
-            同款语义，无需占位符）。渲染时自动：节点合并进{" "}
-            <code className="rounded-base border border-border bg-background px-1.5 py-0.5 font-mono text-[11px]">
-              proxies
-            </code>
-            、节点名追加进各策略组；策略组里写{" "}
-            <code className="rounded-base border border-border bg-background px-1.5 py-0.5 font-mono text-[11px]">
-              /正则/
-            </code>{" "}
-            条目可只放进匹配的节点（如{" "}
-            <code className="rounded-base border border-border bg-background px-1.5 py-0.5 font-mono text-[11px]">
-              /香港|HK/
-            </code>
-            ）；注入后为空的策略组自动移除。
-          </p>
-        </div>
-        <Textarea
-          className="min-h-96 font-mono text-xs leading-relaxed"
-          spellCheck={false}
-          value={clashTemplate}
-          onChange={(e) => setClashTemplate(e.target.value)}
-        />
-        <div className="flex flex-wrap gap-2.5">
-          <Button className="cursor-pointer" onClick={saveTemplate}>
-            保存模板
-          </Button>
-          <Button
-            variant="outline"
-            className="cursor-pointer"
-            onClick={() =>
-              setClashTemplate(settings?.clash_template_default ?? "")
-            }
-          >
-            <RotateCcw /> 恢复默认
-          </Button>
-        </div>
-      </div>
-    </div>
+    </>
   )
 }

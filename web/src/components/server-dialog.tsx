@@ -1,24 +1,13 @@
 import { useState } from "react"
-import { toast } from "sonner"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import {
+  Checkbox,
+  Modal,
   Select,
-  SelectContent,
   SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
+  TextInput,
+  Toggle,
+} from "@carbon/react"
+import { toast } from "@/components/toast"
 import { api, type Server } from "@/lib/api"
 import {
   defaultProtoForm,
@@ -36,40 +25,40 @@ const TYPES = [
   "tuic",
 ] as const
 
-function Field({
-  label,
+function FormSection({
+  title,
   children,
 }: {
-  label: string
+  title: string
   children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+    <section className="hakimi-form-section">
+      <h4 className="hakimi-form-section__title">{title}</h4>
       {children}
-    </div>
-  )
-}
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="nb-strip w-fit px-2.5 py-1 text-[11px]">{children}</span>
+    </section>
   )
 }
 
 function Text({
+  id,
+  label,
   value,
   onChange,
   placeholder,
   type = "text",
 }: {
+  id: string
+  label: string
   value: string
   onChange: (v: string) => void
   placeholder?: string
   type?: string
 }) {
   return (
-    <Input
+    <TextInput
+      id={id}
+      labelText={label}
       type={type}
       value={value}
       placeholder={placeholder}
@@ -79,26 +68,28 @@ function Text({
 }
 
 function SelectField({
+  id,
+  label,
   value,
   onChange,
   options,
 }: {
+  id: string
+  label: string
   value: string
   onChange: (v: string) => void
   options: [string, string][]
 }) {
   return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map(([v, label]) => (
-          <SelectItem key={v} value={v}>
-            {label}
-          </SelectItem>
-        ))}
-      </SelectContent>
+    <Select
+      id={id}
+      labelText={label}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      {options.map(([v, l]) => (
+        <SelectItem key={v} value={v} text={l} />
+      ))}
     </Select>
   )
 }
@@ -167,440 +158,442 @@ export function ServerDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>
-            {editing ? `编辑节点 #${editing.id}` : "新建节点"}
-          </DialogTitle>
-        </DialogHeader>
-
+    <Modal
+      open={open}
+      size="lg"
+      hasScrollingContent
+      modalHeading={editing ? `编辑节点 #${editing.id}` : "新建节点"}
+      primaryButtonText="保存"
+      secondaryButtonText="取消"
+      primaryButtonDisabled={busy}
+      onRequestClose={() => onOpenChange(false)}
+      onSecondarySubmit={() => onOpenChange(false)}
+      onRequestSubmit={save}
+    >
+      <div className="hakimi-form">
         {/* 基本信息 */}
-        <div className="nb-inset flex flex-col gap-3 p-4">
-          <SectionLabel>基本信息</SectionLabel>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="名称">
-              <Text value={name} onChange={setName} placeholder="香港-01" />
-            </Field>
-            <Field label="类型">
-              <SelectField
-                value={type}
-                onChange={setType}
-                options={TYPES.map((t) => [t, t] as [string, string])}
-              />
-            </Field>
-            <Field label="地址 host">
-              <Text
-                value={host}
-                onChange={setHost}
-                placeholder="hk.example.com"
-              />
-            </Field>
-            <Field label="客户端端口 port（可填 1000-2000 动态）">
-              <Text value={port} onChange={setPort} placeholder="443" />
-            </Field>
-            <Field label="服务端口 server_port">
-              <Text
-                value={serverPort}
-                onChange={setServerPort}
-                placeholder="8443"
-                type="number"
-              />
-            </Field>
-            <Field label="标签（逗号分隔）">
-              <Text value={tags} onChange={setTags} placeholder="香港,IEPL" />
-            </Field>
+        <FormSection title="基本信息">
+          <div className="hakimi-form-grid">
+            <Text
+              id="srv-name"
+              label="名称"
+              value={name}
+              onChange={setName}
+              placeholder="香港-01"
+            />
+            <SelectField
+              id="srv-type"
+              label="类型"
+              value={type}
+              onChange={setType}
+              options={TYPES.map((t) => [t, t] as [string, string])}
+            />
+            <Text
+              id="srv-host"
+              label="地址 host"
+              value={host}
+              onChange={setHost}
+              placeholder="hk.example.com"
+            />
+            <Text
+              id="srv-port"
+              label="客户端端口 port（可填 1000-2000 动态）"
+              value={port}
+              onChange={setPort}
+              placeholder="443"
+            />
+            <Text
+              id="srv-server-port"
+              label="服务端口 server_port"
+              value={serverPort}
+              onChange={setServerPort}
+              placeholder="8443"
+              type="number"
+            />
+            <Text
+              id="srv-tags"
+              label="标签（逗号分隔）"
+              value={tags}
+              onChange={setTags}
+              placeholder="香港,IEPL"
+            />
           </div>
-        </div>
+        </FormSection>
 
         {/* 传输层 + TLS（vless / vmess / trojan） */}
         {isStreamType && (
-          <div className="nb-inset flex flex-col gap-4 p-4">
-            <SectionLabel>传输层与安全</SectionLabel>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="传输协议">
+          <FormSection title="传输层与安全">
+            <div className="hakimi-form-grid">
+              <SelectField
+                id="srv-network"
+                label="传输协议"
+                value={proto.network}
+                onChange={(v) => set({ network: v })}
+                options={[
+                  ["tcp", "TCP"],
+                  ["ws", "WebSocket"],
+                  ["grpc", "gRPC"],
+                  ["h2", "HTTP/2"],
+                ]}
+              />
+              {type === "vless" && (
                 <SelectField
-                  value={proto.network}
-                  onChange={(v) => set({ network: v })}
+                  id="srv-flow"
+                  label="Flow（XTLS-Vision 才填）"
+                  value={proto.flow}
+                  onChange={(v) => set({ flow: v })}
                   options={[
-                    ["tcp", "TCP"],
-                    ["ws", "WebSocket"],
-                    ["grpc", "gRPC"],
-                    ["h2", "HTTP/2"],
+                    ["none", "无"],
+                    ["xtls-rprx-vision", "xtls-rprx-vision"],
                   ]}
                 />
-              </Field>
-              {type === "vless" && (
-                <Field label="Flow（XTLS-Vision 才填）">
-                  <SelectField
-                    value={proto.flow}
-                    onChange={(v) => set({ flow: v })}
-                    options={[
-                      ["none", "无"],
-                      ["xtls-rprx-vision", "xtls-rprx-vision"],
-                    ]}
-                  />
-                </Field>
               )}
             </div>
 
             {proto.network === "ws" && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label="WS path">
-                  <Text
-                    value={proto.wsPath}
-                    onChange={(v) => set({ wsPath: v })}
-                    placeholder="/ws"
-                  />
-                </Field>
-                <Field label="WS Host（伪装域名）">
-                  <Text
-                    value={proto.wsHost}
-                    onChange={(v) => set({ wsHost: v })}
-                    placeholder="example.com"
-                  />
-                </Field>
+              <div className="hakimi-form-grid">
+                <Text
+                  id="srv-ws-path"
+                  label="WS path"
+                  value={proto.wsPath}
+                  onChange={(v) => set({ wsPath: v })}
+                  placeholder="/ws"
+                />
+                <Text
+                  id="srv-ws-host"
+                  label="WS Host（伪装域名）"
+                  value={proto.wsHost}
+                  onChange={(v) => set({ wsHost: v })}
+                  placeholder="example.com"
+                />
               </div>
             )}
             {proto.network === "grpc" && (
-              <Field label="gRPC serviceName">
-                <Text
-                  value={proto.grpcService}
-                  onChange={(v) => set({ grpcService: v })}
-                  placeholder="grpc"
-                />
-              </Field>
+              <Text
+                id="srv-grpc-service"
+                label="gRPC serviceName"
+                value={proto.grpcService}
+                onChange={(v) => set({ grpcService: v })}
+                placeholder="grpc"
+              />
             )}
             {proto.network === "h2" && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label="H2 path">
-                  <Text
-                    value={proto.h2Path}
-                    onChange={(v) => set({ h2Path: v })}
-                    placeholder="/"
-                  />
-                </Field>
-                <Field label="H2 Host">
-                  <Text
-                    value={proto.h2Host}
-                    onChange={(v) => set({ h2Host: v })}
-                    placeholder="example.com"
-                  />
-                </Field>
+              <div className="hakimi-form-grid">
+                <Text
+                  id="srv-h2-path"
+                  label="H2 path"
+                  value={proto.h2Path}
+                  onChange={(v) => set({ h2Path: v })}
+                  placeholder="/"
+                />
+                <Text
+                  id="srv-h2-host"
+                  label="H2 Host"
+                  value={proto.h2Host}
+                  onChange={(v) => set({ h2Host: v })}
+                  placeholder="example.com"
+                />
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="TLS 模式">
-                <SelectField
-                  value={String(proto.tlsMode)}
-                  onChange={(v) => set({ tlsMode: Number(v) })}
-                  options={[
-                    ["0", "无"],
-                    ["1", "TLS"],
-                    ["2", "Reality"],
-                  ]}
-                />
-              </Field>
-              <Field label="SNI / server_name">
-                <Text
-                  value={proto.sni}
-                  onChange={(v) => set({ sni: v })}
-                  placeholder="example.com"
-                />
-              </Field>
+            <div className="hakimi-form-grid">
+              <SelectField
+                id="srv-tls-mode"
+                label="TLS 模式"
+                value={String(proto.tlsMode)}
+                onChange={(v) => set({ tlsMode: Number(v) })}
+                options={[
+                  ["0", "无"],
+                  ["1", "TLS"],
+                  ["2", "Reality"],
+                ]}
+              />
+              <Text
+                id="srv-sni"
+                label="SNI / server_name"
+                value={proto.sni}
+                onChange={(v) => set({ sni: v })}
+                placeholder="example.com"
+              />
             </div>
 
             {proto.tlsMode === 1 && (
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-base border-2 border-border bg-secondary-background px-3.5 py-2.5 text-sm">
-                <Checkbox
-                  checked={proto.allowInsecure}
-                  onCheckedChange={(v) => set({ allowInsecure: v === true })}
-                />
-                允许不安全证书（allow_insecure）
-              </label>
+              <Checkbox
+                id="srv-allow-insecure"
+                labelText="允许不安全证书（allow_insecure）"
+                checked={proto.allowInsecure}
+                onChange={(_e, { checked }) => set({ allowInsecure: checked })}
+              />
             )}
 
             {proto.tlsMode === 2 && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label="Reality serverNames（逗号分隔）">
-                  <Text
-                    value={proto.realityServerNames}
-                    onChange={(v) => set({ realityServerNames: v })}
-                    placeholder="example.com"
-                  />
-                </Field>
-                <Field label="Reality dest（目标:端口）">
-                  <Text
-                    value={proto.realityDest}
-                    onChange={(v) => set({ realityDest: v })}
-                    placeholder="example.com:443"
-                  />
-                </Field>
-                <Field label="PrivateKey">
-                  <Text
-                    value={proto.realityPrivateKey}
-                    onChange={(v) => set({ realityPrivateKey: v })}
-                  />
-                </Field>
-                <Field label="PublicKey">
-                  <Text
-                    value={proto.realityPublicKey}
-                    onChange={(v) => set({ realityPublicKey: v })}
-                  />
-                </Field>
-                <Field label="ShortId">
-                  <Text
-                    value={proto.realityShortId}
-                    onChange={(v) => set({ realityShortId: v })}
-                  />
-                </Field>
+              <div className="hakimi-form-grid">
+                <Text
+                  id="srv-reality-server-names"
+                  label="Reality serverNames（逗号分隔）"
+                  value={proto.realityServerNames}
+                  onChange={(v) => set({ realityServerNames: v })}
+                  placeholder="example.com"
+                />
+                <Text
+                  id="srv-reality-dest"
+                  label="Reality dest（目标:端口）"
+                  value={proto.realityDest}
+                  onChange={(v) => set({ realityDest: v })}
+                  placeholder="example.com:443"
+                />
+                <Text
+                  id="srv-reality-private-key"
+                  label="PrivateKey"
+                  value={proto.realityPrivateKey}
+                  onChange={(v) => set({ realityPrivateKey: v })}
+                />
+                <Text
+                  id="srv-reality-public-key"
+                  label="PublicKey"
+                  value={proto.realityPublicKey}
+                  onChange={(v) => set({ realityPublicKey: v })}
+                />
+                <Text
+                  id="srv-reality-short-id"
+                  label="ShortId"
+                  value={proto.realityShortId}
+                  onChange={(v) => set({ realityShortId: v })}
+                />
               </div>
             )}
-          </div>
+          </FormSection>
         )}
 
         {/* Shadowsocks */}
         {type === "shadowsocks" && (
-          <div className="nb-inset flex flex-col gap-4 p-4">
-            <SectionLabel>Shadowsocks 配置</SectionLabel>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="加密方式">
-                <SelectField
-                  value={proto.cipher}
-                  onChange={(v) => set({ cipher: v })}
-                  options={[
-                    ["aes-128-gcm", "aes-128-gcm"],
-                    ["aes-256-gcm", "aes-256-gcm"],
-                    ["chacha20-ietf-poly1305", "chacha20-ietf-poly1305"],
-                    ["2022-blake3-aes-128-gcm", "2022-blake3-aes-128-gcm"],
-                    ["2022-blake3-aes-256-gcm", "2022-blake3-aes-256-gcm"],
-                  ]}
-                />
-              </Field>
-              <Field label="插件">
-                <SelectField
-                  value={proto.ssPlugin}
-                  onChange={(v) => set({ ssPlugin: v })}
-                  options={[
-                    ["none", "无"],
-                    ["obfs", "Simple Obfs（obfs）"],
-                    ["v2ray-plugin", "v2ray-plugin"],
-                    ["shadow-tls", "shadow-tls"],
-                    ["restls", "restls"],
-                  ]}
-                />
-              </Field>
+          <FormSection title="Shadowsocks 配置">
+            <div className="hakimi-form-grid">
+              <SelectField
+                id="srv-ss-cipher"
+                label="加密方式"
+                value={proto.cipher}
+                onChange={(v) => set({ cipher: v })}
+                options={[
+                  ["aes-128-gcm", "aes-128-gcm"],
+                  ["aes-256-gcm", "aes-256-gcm"],
+                  ["chacha20-ietf-poly1305", "chacha20-ietf-poly1305"],
+                  ["2022-blake3-aes-128-gcm", "2022-blake3-aes-128-gcm"],
+                  ["2022-blake3-aes-256-gcm", "2022-blake3-aes-256-gcm"],
+                ]}
+              />
+              <SelectField
+                id="srv-ss-plugin"
+                label="插件"
+                value={proto.ssPlugin}
+                onChange={(v) => set({ ssPlugin: v })}
+                options={[
+                  ["none", "无"],
+                  ["obfs", "Simple Obfs（obfs）"],
+                  ["v2ray-plugin", "v2ray-plugin"],
+                  ["shadow-tls", "shadow-tls"],
+                  ["restls", "restls"],
+                ]}
+              />
             </div>
 
             {proto.ssPlugin === "obfs" && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label="混淆模式">
-                  <SelectField
-                    value={proto.obfsMode}
-                    onChange={(v) => set({ obfsMode: v })}
-                    options={[
-                      ["http", "http"],
-                      ["tls", "tls"],
-                    ]}
-                  />
-                </Field>
-                <Field label="混淆主机 obfs-host">
-                  <Text
-                    value={proto.obfsHost}
-                    onChange={(v) => set({ obfsHost: v })}
-                    placeholder="www.example.com"
-                  />
-                </Field>
+              <div className="hakimi-form-grid">
+                <SelectField
+                  id="srv-obfs-mode"
+                  label="混淆模式"
+                  value={proto.obfsMode}
+                  onChange={(v) => set({ obfsMode: v })}
+                  options={[
+                    ["http", "http"],
+                    ["tls", "tls"],
+                  ]}
+                />
+                <Text
+                  id="srv-obfs-host"
+                  label="混淆主机 obfs-host"
+                  value={proto.obfsHost}
+                  onChange={(v) => set({ obfsHost: v })}
+                  placeholder="www.example.com"
+                />
               </div>
             )}
             {proto.ssPlugin === "v2ray-plugin" && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label="模式">
+              <>
+                <div className="hakimi-form-grid">
                   <SelectField
+                    id="srv-v2-mode"
+                    label="模式"
                     value={proto.v2Mode}
                     onChange={(v) => set({ v2Mode: v })}
                     options={[["websocket", "websocket"]]}
                   />
-                </Field>
-                <Field label="Host">
                   <Text
+                    id="srv-v2-host"
+                    label="Host"
                     value={proto.v2Host}
                     onChange={(v) => set({ v2Host: v })}
                     placeholder="example.com"
                   />
-                </Field>
-                <Field label="Path">
                   <Text
+                    id="srv-v2-path"
+                    label="Path"
                     value={proto.v2Path}
                     onChange={(v) => set({ v2Path: v })}
                     placeholder="/"
                   />
-                </Field>
-                <label className="flex items-center justify-between rounded-base border-2 border-border bg-secondary-background px-3.5 py-2 text-sm">
-                  <span>TLS</span>
-                  <Switch
-                    checked={proto.v2Tls}
-                    onCheckedChange={(v) => set({ v2Tls: v })}
-                  />
-                </label>
-              </div>
+                </div>
+                <Toggle
+                  id="srv-v2-tls"
+                  labelText="TLS"
+                  labelA="关"
+                  labelB="开"
+                  toggled={proto.v2Tls}
+                  onToggle={(checked) => set({ v2Tls: checked })}
+                />
+              </>
             )}
             {proto.ssPlugin === "shadow-tls" && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <Field label="Host">
-                  <Text
-                    value={proto.stHost}
-                    onChange={(v) => set({ stHost: v })}
-                  />
-                </Field>
-                <Field label="Password">
-                  <Text
-                    value={proto.stPassword}
-                    onChange={(v) => set({ stPassword: v })}
-                  />
-                </Field>
-                <Field label="Version">
-                  <Text
-                    value={proto.stVersion}
-                    onChange={(v) => set({ stVersion: v })}
-                  />
-                </Field>
+              <div className="hakimi-form-grid hakimi-form-grid--3">
+                <Text
+                  id="srv-st-host"
+                  label="Host"
+                  value={proto.stHost}
+                  onChange={(v) => set({ stHost: v })}
+                />
+                <Text
+                  id="srv-st-password"
+                  label="Password"
+                  value={proto.stPassword}
+                  onChange={(v) => set({ stPassword: v })}
+                />
+                <Text
+                  id="srv-st-version"
+                  label="Version"
+                  value={proto.stVersion}
+                  onChange={(v) => set({ stVersion: v })}
+                />
               </div>
             )}
             {proto.ssPlugin === "restls" && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <Field label="Host">
-                  <Text
-                    value={proto.rsHost}
-                    onChange={(v) => set({ rsHost: v })}
-                  />
-                </Field>
-                <Field label="Password">
-                  <Text
-                    value={proto.rsPassword}
-                    onChange={(v) => set({ rsPassword: v })}
-                  />
-                </Field>
-                <Field label="restls-script">
-                  <Text
-                    value={proto.rsScript}
-                    onChange={(v) => set({ rsScript: v })}
-                  />
-                </Field>
+              <div className="hakimi-form-grid hakimi-form-grid--3">
+                <Text
+                  id="srv-rs-host"
+                  label="Host"
+                  value={proto.rsHost}
+                  onChange={(v) => set({ rsHost: v })}
+                />
+                <Text
+                  id="srv-rs-password"
+                  label="Password"
+                  value={proto.rsPassword}
+                  onChange={(v) => set({ rsPassword: v })}
+                />
+                <Text
+                  id="srv-rs-script"
+                  label="restls-script"
+                  value={proto.rsScript}
+                  onChange={(v) => set({ rsScript: v })}
+                />
               </div>
             )}
-          </div>
+          </FormSection>
         )}
 
         {/* Hysteria */}
         {type === "hysteria" && (
-          <div className="nb-inset flex flex-col gap-4 p-4">
-            <SectionLabel>Hysteria 配置</SectionLabel>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Field label="版本">
-                <SelectField
-                  value={String(proto.hyVersion)}
-                  onChange={(v) => set({ hyVersion: Number(v) })}
-                  options={[
-                    ["2", "Hysteria 2"],
-                    ["1", "Hysteria 1"],
-                  ]}
-                />
-              </Field>
-              <Field label="SNI / server_name">
-                <Text
-                  value={proto.hySni}
-                  onChange={(v) => set({ hySni: v })}
-                  placeholder="example.com"
-                />
-              </Field>
-              <Field label="混淆类型">
-                <SelectField
-                  value={proto.obfsType}
-                  onChange={(v) => set({ obfsType: v })}
-                  options={[["salamander", "salamander"]]}
-                />
-              </Field>
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Field label="上行带宽（Mbps）">
-                <Text
-                  value={proto.upMbps}
-                  onChange={(v) => set({ upMbps: v })}
-                  type="number"
-                />
-              </Field>
-              <Field label="下行带宽（Mbps）">
-                <Text
-                  value={proto.downMbps}
-                  onChange={(v) => set({ downMbps: v })}
-                  type="number"
-                />
-              </Field>
-              <Field label="混淆密码 obfs-password">
-                <Text
-                  value={proto.obfsPassword}
-                  onChange={(v) => set({ obfsPassword: v })}
-                />
-              </Field>
-            </div>
-            <label className="flex items-center justify-between rounded-base border-2 border-border bg-secondary-background px-3.5 py-2.5 text-sm">
-              <span>启用混淆（obfs）</span>
-              <Switch
-                checked={proto.obfsOpen}
-                onCheckedChange={(v) => set({ obfsOpen: v })}
+          <FormSection title="Hysteria 配置">
+            <div className="hakimi-form-grid hakimi-form-grid--3">
+              <SelectField
+                id="srv-hy-version"
+                label="版本"
+                value={String(proto.hyVersion)}
+                onChange={(v) => set({ hyVersion: Number(v) })}
+                options={[
+                  ["2", "Hysteria 2"],
+                  ["1", "Hysteria 1"],
+                ]}
               />
-            </label>
-          </div>
+              <Text
+                id="srv-hy-sni"
+                label="SNI / server_name"
+                value={proto.hySni}
+                onChange={(v) => set({ hySni: v })}
+                placeholder="example.com"
+              />
+              <SelectField
+                id="srv-hy-obfs-type"
+                label="混淆类型"
+                value={proto.obfsType}
+                onChange={(v) => set({ obfsType: v })}
+                options={[["salamander", "salamander"]]}
+              />
+            </div>
+            <div className="hakimi-form-grid hakimi-form-grid--3">
+              <Text
+                id="srv-hy-up"
+                label="上行带宽（Mbps）"
+                value={proto.upMbps}
+                onChange={(v) => set({ upMbps: v })}
+                type="number"
+              />
+              <Text
+                id="srv-hy-down"
+                label="下行带宽（Mbps）"
+                value={proto.downMbps}
+                onChange={(v) => set({ downMbps: v })}
+                type="number"
+              />
+              <Text
+                id="srv-hy-obfs-password"
+                label="混淆密码 obfs-password"
+                value={proto.obfsPassword}
+                onChange={(v) => set({ obfsPassword: v })}
+              />
+            </div>
+            <Toggle
+              id="srv-hy-obfs-open"
+              labelText="启用混淆（obfs）"
+              labelA="关"
+              labelB="开"
+              toggled={proto.obfsOpen}
+              onToggle={(checked) => set({ obfsOpen: checked })}
+            />
+          </FormSection>
         )}
 
         {/* TUIC */}
         {type === "tuic" && (
-          <div className="nb-inset flex flex-col gap-3 p-4">
-            <SectionLabel>TUIC 配置</SectionLabel>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Field label="版本">
-                <SelectField
-                  value={String(proto.tuicVersion)}
-                  onChange={(v) => set({ tuicVersion: Number(v) })}
-                  options={[["5", "TUIC v5"]]}
-                />
-              </Field>
-              <Field label="SNI / server_name">
-                <Text
-                  value={proto.tuicSni}
-                  onChange={(v) => set({ tuicSni: v })}
-                  placeholder="example.com"
-                />
-              </Field>
-              <Field label="拥塞控制">
-                <SelectField
-                  value={proto.congestion}
-                  onChange={(v) => set({ congestion: v })}
-                  options={[
-                    ["bbr", "bbr"],
-                    ["cubic", "cubic"],
-                  ]}
-                />
-              </Field>
+          <FormSection title="TUIC 配置">
+            <div className="hakimi-form-grid hakimi-form-grid--3">
+              <SelectField
+                id="srv-tuic-version"
+                label="版本"
+                value={String(proto.tuicVersion)}
+                onChange={(v) => set({ tuicVersion: Number(v) })}
+                options={[["5", "TUIC v5"]]}
+              />
+              <Text
+                id="srv-tuic-sni"
+                label="SNI / server_name"
+                value={proto.tuicSni}
+                onChange={(v) => set({ tuicSni: v })}
+                placeholder="example.com"
+              />
+              <SelectField
+                id="srv-tuic-congestion"
+                label="拥塞控制"
+                value={proto.congestion}
+                onChange={(v) => set({ congestion: v })}
+                options={[
+                  ["bbr", "bbr"],
+                  ["cubic", "cubic"],
+                ]}
+              />
             </div>
-          </div>
+          </FormSection>
         )}
-
-        <DialogFooter>
-          <Button
-            variant="outline"
-            className="cursor-pointer"
-            onClick={() => onOpenChange(false)}
-          >
-            取消
-          </Button>
-          <Button className="cursor-pointer" disabled={busy} onClick={save}>
-            保存
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </Modal>
   )
 }

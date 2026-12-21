@@ -1,19 +1,18 @@
 import { useEffect, useMemo, useState } from "react"
-import { toast } from "sonner"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, Tag, Tile } from "@carbon/react"
 import {
   Activity,
   ArrowUpRight,
   Copy,
-  KeyRound,
+  KeyValues,
   Layers,
+  MagicWand,
   Rss,
-  Server as ServerIcon,
+  ServerDns,
   Settings as SettingsIcon,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react"
+  ShieldInfinity,
+} from "@carbon/icons-react"
+import { toast } from "@/components/toast"
 import {
   api,
   type Server,
@@ -21,40 +20,15 @@ import {
   type Subscription,
   type User,
 } from "@/lib/api"
+import { protoColor, protoTag } from "@/lib/proto-style"
 import { HeroBanner } from "@/components/hero-banner"
+import { SectionTitle } from "@/components/page-header"
 
 type TabId = "overview" | "servers" | "users" | "subs" | "settings"
 
 function copy(text: string, label = "已复制") {
   if (!text) return
   navigator.clipboard.writeText(text).then(() => toast.success(label))
-}
-
-function protoColor(type: string): string {
-  if (type === "vless") return "bg-chart-1"
-  if (type === "trojan") return "bg-chart-2"
-  if (type === "hysteria") return "bg-chart-3"
-  if (type === "tuic") return "bg-chart-4"
-  return "bg-chart-5"
-}
-
-function SectionTitle({
-  icon,
-  title,
-  iconClass = "text-main",
-}: {
-  icon: React.ReactNode
-  title: string
-  iconClass?: string
-}) {
-  return (
-    <div
-      className={`flex items-center gap-2 font-heading text-sm ${iconClass}`}
-    >
-      {icon}
-      <span>{title}</span>
-    </div>
-  )
 }
 
 export function OverviewView({
@@ -106,323 +80,310 @@ export function OverviewView({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12">
+    <>
       {/* 0. 首图横幅 */}
-      <HeroBanner
-        api={settings?.hero_image_api}
-        className="md:col-span-6 lg:col-span-12"
-      />
-      {/* 1. Hero */}
-      <div className="nb-card relative flex flex-col overflow-hidden md:col-span-6 lg:col-span-5 lg:row-span-2">
-        <div className="flex items-center justify-between gap-3 border-b-2 border-border bg-main px-5 py-4 text-main-foreground">
-          <div className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-base border-2 border-border bg-secondary-background shadow-shadow">
-              <Sparkles className="size-5" />
-            </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-heading text-lg tracking-tight">
-                  Hakimi 中枢
-                </h2>
-                <Badge variant="secondary" className="h-5 text-[11px]">
-                  在线
-                </Badge>
+      <div className="hakimi-grid">
+        <HeroBanner api={settings?.hero_image_api} className="hakimi-span-12" />
+      </div>
+
+      <div className="hakimi-grid">
+        {/* 1. Hero */}
+        <Tile className="hakimi-span-8 hakimi-tile hakimi-tile--between">
+          <div className="hakimi-hero-head">
+            <div className="hakimi-hero-brand">
+              <span className="hakimi-hero-logo">
+                <MagicWand size={20} />
+              </span>
+              <div>
+                <div className="hakimi-hero-title-row">
+                  <h2 className="hakimi-hero-title">Hakimi 中枢</h2>
+                  <Tag type="green" size="sm">
+                    在线
+                  </Tag>
+                </div>
+                <p className="hakimi-muted">
+                  Cloudflare Workers + D1 节点调度面板
+                </p>
               </div>
-              <p className="text-[11px] text-main-foreground/80">
-                Cloudflare Workers + D1 节点调度面板
-              </p>
             </div>
           </div>
-        </div>
 
-        <div className="flex flex-1 flex-col justify-between gap-5 p-5">
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="hakimi-stats">
             <button
               type="button"
               onClick={() => onNavigate("servers")}
-              className="nb-inset flex cursor-pointer flex-col gap-1 p-3.5 text-left transition-colors hover:bg-primary-container"
+              className="hakimi-stat"
             >
-              <span className="text-xs text-muted-foreground">节点</span>
-              <span className="font-heading text-2xl tracking-tight tabular-nums">
+              <span className="hakimi-stat__label">节点</span>
+              <span className="hakimi-stat__value">
                 {loading ? "–" : servers.length}
               </span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate("users")}
-              className="nb-inset flex cursor-pointer flex-col gap-1 p-3.5 text-left transition-colors hover:bg-primary-container"
+              className="hakimi-stat"
             >
-              <span className="text-xs text-muted-foreground">凭据</span>
-              <span className="font-heading text-2xl tracking-tight tabular-nums">
+              <span className="hakimi-stat__label">凭据</span>
+              <span className="hakimi-stat__value">
                 {loading ? "–" : enabledUsers}
-                <span className="text-xs font-base text-muted-foreground">
-                  /{users.length}
-                </span>
+                <span className="hakimi-stat__unit">/{users.length}</span>
               </span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate("subs")}
-              className="nb-inset flex cursor-pointer flex-col gap-1 p-3.5 text-left transition-colors hover:bg-primary-container"
+              className="hakimi-stat"
             >
-              <span className="text-xs text-muted-foreground">订阅</span>
-              <span className="font-heading text-2xl tracking-tight tabular-nums">
+              <span className="hakimi-stat__label">订阅</span>
+              <span className="hakimi-stat__value">
                 {loading ? "–" : subs.length}
               </span>
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="hakimi-actions">
             <Button
+              kind="primary"
               size="sm"
-              className="cursor-pointer"
+              renderIcon={ServerDns}
               onClick={() => onNavigate("servers")}
             >
-              <ServerIcon className="size-4" /> 管理节点
+              管理节点
             </Button>
             <Button
+              kind="tertiary"
               size="sm"
-              variant="tonal"
-              className="cursor-pointer"
+              renderIcon={Rss}
               onClick={() => onNavigate("subs")}
             >
-              <Rss className="size-4" /> 订阅链接
+              订阅链接
             </Button>
           </div>
-        </div>
-      </div>
+        </Tile>
 
-      {/* 2. Protocol distribution */}
-      <div className="nb-card flex flex-col justify-between gap-4 p-5 md:col-span-3 lg:col-span-4">
-        <div className="flex items-center justify-between">
-          <SectionTitle icon={<Layers className="size-4" />} title="协议分布" />
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {servers.length} 个节点
-          </span>
-        </div>
-
-        {servers.length === 0 ? (
-          <div className="nb-inset flex flex-1 items-center justify-center py-6 text-xs text-muted-foreground">
-            暂无节点数据
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            <div className="flex h-4 w-full overflow-hidden rounded-base border-2 border-border bg-background">
-              {protoStats.map(([type, count]) => (
-                <div
-                  key={type}
-                  className={protoColor(type)}
-                  style={{ width: `${(count / servers.length) * 100}%` }}
-                  title={`${type}: ${count}`}
-                />
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {protoStats.map(([type, count]) => (
-                <div
-                  key={type}
-                  className="inline-flex items-center gap-1.5 rounded-base border-2 border-border bg-background px-2.5 py-1 text-xs"
-                >
-                  <span
-                    className={`size-2.5 rounded-base border border-border ${protoColor(type)}`}
-                  />
-                  <span className="font-base">{type}</span>
-                  <span className="font-mono text-muted-foreground tabular-nums">
-                    {count}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 3. Backend ApiKey & polling */}
-      <div className="nb-card flex flex-col justify-between gap-4 p-5 md:col-span-3 lg:col-span-3">
-        <div className="flex items-center justify-between">
+        {/* 2. Protocol distribution */}
+        <Tile className="hakimi-span-4 hakimi-tile hakimi-tile--between">
           <SectionTitle
-            icon={<ShieldCheck className="size-4" />}
-            title="后端通信"
-            iconClass="text-foreground"
+            icon={Layers}
+            title="协议分布"
+            action={
+              <span className="hakimi-muted hakimi-mono">
+                {servers.length} 个节点
+              </span>
+            }
           />
+
+          {servers.length === 0 ? (
+            <div className="hakimi-empty">暂无节点数据</div>
+          ) : (
+            <div className="hakimi-stack">
+              <div className="hakimi-proto-bar">
+                {protoStats.map(([type, count]) => (
+                  <div
+                    key={type}
+                    className="hakimi-proto-bar__seg"
+                    style={{
+                      width: `${(count / servers.length) * 100}%`,
+                      backgroundColor: protoColor(type),
+                    }}
+                    title={`${type}: ${count}`}
+                  />
+                ))}
+              </div>
+              <div className="hakimi-proto-legend">
+                {protoStats.map(([type, count]) => (
+                  <Tag key={type} type={protoTag(type)} size="sm">
+                    {type} · {count}
+                  </Tag>
+                ))}
+              </div>
+            </div>
+          )}
+        </Tile>
+      </div>
+
+      <div className="hakimi-grid">
+        {/* 3. Backend ApiKey & polling */}
+        <Tile className="hakimi-span-5 hakimi-tile hakimi-tile--between">
+          <SectionTitle
+            icon={ShieldInfinity}
+            title="后端通信"
+            action={
+              <Button
+                kind="ghost"
+                size="sm"
+                hasIconOnly
+                renderIcon={SettingsIcon}
+                iconDescription="前往设置"
+                onClick={() => onNavigate("settings")}
+              />
+            }
+          />
+
+          <div className="hakimi-stack-sm">
+            <div className="hakimi-inset hakimi-code-row">
+              <code className="hakimi-code">
+                {settings?.server_token ?? "…"}
+              </code>
+              <Button
+                kind="ghost"
+                size="sm"
+                hasIconOnly
+                renderIcon={Copy}
+                iconDescription="复制 ApiKey"
+                onClick={() =>
+                  copy(settings?.server_token ?? "", "已复制 ApiKey")
+                }
+              />
+            </div>
+            <div className="hakimi-kv-row">
+              <span className="hakimi-muted hakimi-mono">
+                Pull {settings?.pull_interval ?? "–"}s
+              </span>
+              <span className="hakimi-muted hakimi-mono">
+                Push {settings?.push_interval ?? "–"}s
+              </span>
+            </div>
+          </div>
+        </Tile>
+
+        {/* 4. Quick subscriptions */}
+        <Tile className="hakimi-span-7 hakimi-tile hakimi-tile--between">
+          <SectionTitle
+            icon={Rss}
+            title="快捷订阅"
+            action={
+              <Button
+                kind="ghost"
+                size="sm"
+                renderIcon={ArrowUpRight}
+                onClick={() => onNavigate("subs")}
+              >
+                全部订阅
+              </Button>
+            }
+          />
+
+          {subs.length === 0 ? (
+            <div className="hakimi-empty hakimi-empty--row">
+              <span>还没有订阅，创建后即可一键复制链接导入客户端</span>
+              <Button
+                kind="tertiary"
+                size="sm"
+                onClick={() => onNavigate("subs")}
+              >
+                去创建
+              </Button>
+            </div>
+          ) : (
+            <div className="hakimi-sub-grid">
+              {subs.slice(0, 4).map((s) => {
+                const owner = userMap.get(s.user_id)
+                return (
+                  <div key={s.id} className="hakimi-inset hakimi-list-item">
+                    <div className="hakimi-list-item__text">
+                      <div className="hakimi-list-item__title">{s.name}</div>
+                      <div className="hakimi-muted">
+                        凭据 #{s.user_id} {owner ? `· ${owner.email}` : ""}
+                      </div>
+                    </div>
+                    <Button
+                      kind="ghost"
+                      size="sm"
+                      hasIconOnly
+                      renderIcon={Copy}
+                      iconDescription="复制订阅链接"
+                      onClick={() =>
+                        copy(subUrl(s.token), `已复制「${s.name}」订阅链接`)
+                      }
+                    />
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </Tile>
+      </div>
+
+      <div className="hakimi-grid">
+        {/* 5. Recent nodes */}
+        <Tile className="hakimi-span-8 hakimi-tile">
+          <SectionTitle
+            icon={Activity}
+            title="节点一览"
+            action={
+              <Button
+                kind="ghost"
+                size="sm"
+                renderIcon={ArrowUpRight}
+                onClick={() => onNavigate("servers")}
+              >
+                管理全部
+              </Button>
+            }
+          />
+
+          {servers.length === 0 ? (
+            <div className="hakimi-empty">
+              暂无节点，点击上方「管理节点」新建
+            </div>
+          ) : (
+            <div className="hakimi-node-grid">
+              {servers.slice(0, 6).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => onNavigate("servers")}
+                  className="hakimi-node-card"
+                >
+                  <div className="hakimi-node-card__top">
+                    <span className="hakimi-id">#{s.id}</span>
+                    <Tag type={protoTag(s.type)} size="sm">
+                      {s.type}
+                    </Tag>
+                  </div>
+                  <div className="hakimi-node-card__name">{s.name}</div>
+                  <div className="hakimi-muted hakimi-mono">
+                    {s.host}:{s.port}
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </Tile>
+
+        {/* 6. Quick reference */}
+        <Tile className="hakimi-span-4 hakimi-tile hakimi-tile--between">
+          <div className="hakimi-stack">
+            <SectionTitle icon={KeyValues} title="订阅参数速查" />
+            <div className="hakimi-stack-sm">
+              <div className="hakimi-inset hakimi-param-row">
+                <code className="hakimi-code">?types=vless,trojan</code>
+                <span className="hakimi-muted">按协议筛选</span>
+              </div>
+              <div className="hakimi-inset hakimi-param-row">
+                <code className="hakimi-code">?filter=香港</code>
+                <span className="hakimi-muted">按名称/标签</span>
+              </div>
+              <div className="hakimi-inset hakimi-param-row">
+                <code className="hakimi-code">?flag=clash</code>
+                <span className="hakimi-muted">强制输出格式</span>
+              </div>
+            </div>
+          </div>
+
           <Button
-            variant="ghost"
-            size="icon-xs"
-            title="前往设置"
-            className="cursor-pointer"
+            kind="tertiary"
+            size="sm"
+            renderIcon={SettingsIcon}
+            className="hakimi-btn-full"
             onClick={() => onNavigate("settings")}
           >
-            <ArrowUpRight className="size-4" />
+            编辑 mihomo 下发模板
           </Button>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <div className="nb-inset flex items-center justify-between gap-2 px-3 py-2">
-            <code className="truncate font-mono text-xs text-foreground">
-              {settings?.server_token ?? "…"}
-            </code>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              title="复制 ApiKey"
-              className="shrink-0 cursor-pointer"
-              onClick={() =>
-                copy(settings?.server_token ?? "", "已复制 ApiKey")
-              }
-            >
-              <Copy className="size-3.5" />
-            </Button>
-          </div>
-          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>Pull {settings?.pull_interval ?? "–"}s</span>
-            <span>Push {settings?.push_interval ?? "–"}s</span>
-          </div>
-        </div>
+        </Tile>
       </div>
-
-      {/* 4. Quick subscriptions */}
-      <div className="nb-card flex flex-col justify-between gap-4 p-5 md:col-span-6 lg:col-span-7">
-        <div className="flex items-center justify-between">
-          <SectionTitle icon={<Rss className="size-4" />} title="快捷订阅" />
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 cursor-pointer px-2.5 text-xs"
-            onClick={() => onNavigate("subs")}
-          >
-            全部订阅 <ArrowUpRight className="size-3.5" />
-          </Button>
-        </div>
-
-        {subs.length === 0 ? (
-          <div className="nb-inset flex flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-muted-foreground">
-            <span>还没有订阅，创建后即可一键复制链接导入客户端</span>
-            <Button
-              size="sm"
-              variant="tonal"
-              className="cursor-pointer"
-              onClick={() => onNavigate("subs")}
-            >
-              去创建
-            </Button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {subs.slice(0, 4).map((s) => {
-              const owner = userMap.get(s.user_id)
-              return (
-                <div
-                  key={s.id}
-                  className="flex items-center justify-between gap-2 rounded-base border-2 border-border bg-background px-3.5 py-2.5"
-                >
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-base">{s.name}</div>
-                    <div className="truncate text-[11px] text-muted-foreground">
-                      凭据 #{s.user_id} {owner ? `· ${owner.email}` : ""}
-                    </div>
-                  </div>
-                  <Button
-                    variant="tonal"
-                    size="icon-sm"
-                    title="复制订阅链接"
-                    className="shrink-0 cursor-pointer"
-                    onClick={() =>
-                      copy(subUrl(s.token), `已复制「${s.name}」订阅链接`)
-                    }
-                  >
-                    <Copy className="size-3.5" />
-                  </Button>
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* 5. Recent nodes */}
-      <div className="nb-card flex flex-col gap-4 p-5 md:col-span-6 lg:col-span-8">
-        <div className="flex items-center justify-between">
-          <SectionTitle
-            icon={<Activity className="size-4" />}
-            title="节点一览"
-          />
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 cursor-pointer px-2.5 text-xs"
-            onClick={() => onNavigate("servers")}
-          >
-            管理全部 <ArrowUpRight className="size-3.5" />
-          </Button>
-        </div>
-
-        {servers.length === 0 ? (
-          <div className="nb-inset flex flex-1 items-center justify-center py-8 text-xs text-muted-foreground">
-            暂无节点，点击上方「管理节点」新建
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {servers.slice(0, 6).map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onNavigate("servers")}
-                className="nb-inset flex cursor-pointer flex-col gap-2 p-3.5 text-left transition-colors hover:bg-primary-container"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                    #{s.id}
-                  </span>
-                  <Badge variant="secondary" className="h-5 text-[11px]">
-                    {s.type}
-                  </Badge>
-                </div>
-                <div className="truncate font-heading text-sm">{s.name}</div>
-                <div className="truncate font-mono text-[11px] text-muted-foreground tabular-nums">
-                  {s.host}:{s.port}
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* 6. Quick reference */}
-      <div className="nb-card flex flex-col justify-between gap-4 p-5 md:col-span-6 lg:col-span-4">
-        <SectionTitle
-          icon={<KeyRound className="size-4" />}
-          title="订阅参数速查"
-          iconClass="text-foreground"
-        />
-
-        <div className="flex flex-col gap-2 text-xs">
-          <div className="nb-inset flex items-center justify-between px-3 py-2">
-            <code className="font-mono text-foreground">
-              ?types=vless,trojan
-            </code>
-            <span className="text-muted-foreground">按协议筛选</span>
-          </div>
-          <div className="nb-inset flex items-center justify-between px-3 py-2">
-            <code className="font-mono text-foreground">?filter=香港</code>
-            <span className="text-muted-foreground">按名称/标签</span>
-          </div>
-          <div className="nb-inset flex items-center justify-between px-3 py-2">
-            <code className="font-mono text-foreground">?flag=clash</code>
-            <span className="text-muted-foreground">强制输出格式</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => onNavigate("settings")}
-          className="flex cursor-pointer items-center justify-between rounded-base border-2 border-border bg-background px-3.5 py-2.5 text-xs font-base transition-colors hover:bg-primary-container"
-        >
-          <span className="flex items-center gap-2">
-            <SettingsIcon className="size-3.5" /> 编辑 mihomo 下发模板
-          </span>
-          <ArrowUpRight className="size-3.5" />
-        </button>
-      </div>
-    </div>
+    </>
   )
 }

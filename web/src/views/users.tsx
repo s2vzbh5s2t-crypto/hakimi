@@ -1,19 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
-import { toast } from "sonner"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
-import { Copy, KeyRound, Pencil, Plus, Trash2 } from "lucide-react"
+import { Button, Modal, Tag, TextInput, Tile, Toggle } from "@carbon/react"
+import { Add, Copy, Credentials, Edit, TrashCan } from "@carbon/icons-react"
+import { toast } from "@/components/toast"
 import { api, type User } from "@/lib/api"
+import { PageHeader } from "@/components/page-header"
 
 function copy(text: string) {
   navigator.clipboard.writeText(text).then(() => toast.success("已复制"))
@@ -56,49 +46,42 @@ function UserDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>
-            {editing ? `编辑凭据 #${editing.id}` : "新建凭据"}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label>备注</Label>
-            <Input
-              value={email}
-              placeholder="我的手机"
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>UUID（留空自动生成）</Label>
-            <Input
-              value={uuid}
-              placeholder="自动生成"
-              onChange={(e) => setUuid(e.target.value)}
-            />
-          </div>
-          <label className="flex cursor-pointer items-center justify-between rounded-base border-2 border-border bg-background px-4 py-3 text-sm font-base">
-            <span>启用此凭据</span>
-            <Switch checked={enabled} onCheckedChange={setEnabled} />
-          </label>
-        </div>
-        <DialogFooter>
-          <Button
-            variant="outline"
-            className="cursor-pointer"
-            onClick={() => onOpenChange(false)}
-          >
-            取消
-          </Button>
-          <Button className="cursor-pointer" disabled={busy} onClick={save}>
-            保存
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <Modal
+      open={open}
+      size="sm"
+      modalHeading={editing ? `编辑凭据 #${editing.id}` : "新建凭据"}
+      primaryButtonText="保存"
+      secondaryButtonText="取消"
+      primaryButtonDisabled={busy}
+      onRequestClose={() => onOpenChange(false)}
+      onSecondarySubmit={() => onOpenChange(false)}
+      onRequestSubmit={save}
+    >
+      <div className="hakimi-form">
+        <TextInput
+          id="user-email"
+          labelText="备注"
+          value={email}
+          placeholder="我的手机"
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <TextInput
+          id="user-uuid"
+          labelText="UUID（留空自动生成）"
+          value={uuid}
+          placeholder="自动生成"
+          onChange={(e) => setUuid(e.target.value)}
+        />
+        <Toggle
+          id="user-enabled"
+          labelText="启用此凭据"
+          labelA="停用"
+          labelB="启用"
+          toggled={enabled}
+          onToggle={setEnabled}
+        />
+      </div>
+    </Modal>
   )
 }
 
@@ -137,131 +120,111 @@ export function UsersView() {
   )
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Header row */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="nb-card flex flex-wrap items-center justify-between gap-4 p-5 lg:col-span-8">
-          <div className="flex items-start gap-3.5">
-            <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-base border-2 border-border bg-main text-main-foreground shadow-shadow">
-              <KeyRound className="size-5" />
-            </span>
-            <div>
-              <h2 className="font-heading text-xl tracking-tight">用户凭据</h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                一份凭据 = 一个 UUID，trojan/SS
-                密码由它派生。按订阅或设备分开创建，丢失单独作废。
-              </p>
-            </div>
-          </div>
+    <>
+      <PageHeader
+        icon={Credentials}
+        title="用户凭据"
+        description="一份凭据 = 一个 UUID，trojan/SS 密码由它派生。按订阅或设备分开创建，丢失单独作废。"
+        actions={
           <Button
-            size="lg"
-            className="cursor-pointer"
+            kind="primary"
+            renderIcon={Add}
             onClick={() => {
               setEditing(null)
               setDialogOpen(true)
             }}
           >
-            <Plus /> 新建凭据
+            新建凭据
           </Button>
-        </div>
+        }
+      />
 
-        <div className="nb-card grid grid-cols-2 gap-3 p-5 lg:col-span-4">
-          <div className="nb-inset flex flex-col justify-center px-4 py-2.5">
-            <span className="text-xs text-muted-foreground">已启用</span>
-            <span className="font-heading text-2xl tracking-tight text-foreground tabular-nums">
-              {enabledCount}
-            </span>
+      <Tile className="hakimi-tile">
+        <div className="hakimi-stats hakimi-stats--two">
+          <div className="hakimi-stat-static">
+            <span className="hakimi-stat__label">已启用</span>
+            <span className="hakimi-stat__value">{enabledCount}</span>
           </div>
-          <div className="nb-inset flex flex-col justify-center px-4 py-2.5">
-            <span className="text-xs text-muted-foreground">总凭据</span>
-            <span className="font-heading text-2xl tracking-tight tabular-nums">
-              {users.length}
-            </span>
+          <div className="hakimi-stat-static">
+            <span className="hakimi-stat__label">总凭据</span>
+            <span className="hakimi-stat__value">{users.length}</span>
           </div>
         </div>
-      </div>
+      </Tile>
 
-      {/* Credential cards */}
       {users.length === 0 ? (
-        <div className="nb-card flex flex-col items-center justify-center gap-3 py-14 text-center">
-          <span className="flex size-12 items-center justify-center rounded-base border-2 border-border bg-background">
-            <KeyRound className="size-5 text-muted-foreground" />
-          </span>
-          <div className="text-sm text-muted-foreground">暂无凭据</div>
-        </div>
+        <Tile className="hakimi-empty-tile">
+          <Credentials size={24} />
+          <span>暂无凭据</span>
+        </Tile>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="hakimi-cards">
           {users.map((u) => (
-            <div
-              key={u.id}
-              className="nb-card nb-card-interactive flex flex-col justify-between gap-4 p-5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="rounded-base border-2 border-border bg-background px-2 py-0.5 font-mono text-xs font-base text-foreground tabular-nums">
-                    #{u.id}
-                  </span>
+            <Tile key={u.id} className="hakimi-tile hakimi-card">
+              <div className="hakimi-card__top">
+                <div className="hakimi-inline">
+                  <span className="hakimi-id">#{u.id}</span>
                   {u.enabled ? (
-                    <Badge variant="tertiary">启用</Badge>
+                    <Tag type="green" size="sm">
+                      启用
+                    </Tag>
                   ) : (
-                    <Badge variant="secondary">停用</Badge>
+                    <Tag type="gray" size="sm">
+                      停用
+                    </Tag>
                   )}
                 </div>
-                <div className="inline-flex items-center gap-0.5">
+                <div className="hakimi-inline">
                   <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    title="编辑"
-                    className="cursor-pointer"
+                    kind="ghost"
+                    size="sm"
+                    hasIconOnly
+                    renderIcon={Edit}
+                    iconDescription="编辑"
                     onClick={() => {
                       setEditing(u)
                       setDialogOpen(true)
                     }}
-                  >
-                    <Pencil />
-                  </Button>
+                  />
                   <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    title="删除"
-                    className="cursor-pointer text-destructive hover:bg-error-container hover:text-on-error-container"
+                    kind="ghost"
+                    size="sm"
+                    hasIconOnly
+                    renderIcon={TrashCan}
+                    iconDescription="删除"
+                    className="hakimi-icon-danger"
                     onClick={() => remove(u)}
-                  >
-                    <Trash2 />
-                  </Button>
+                  />
                 </div>
               </div>
 
-              <div className="truncate font-heading text-base tracking-tight">
+              <h3 className="hakimi-card__title">
                 {u.email || `凭据 #${u.id}`}
-              </div>
+              </h3>
 
-              <div className="nb-inset flex items-center justify-between gap-2 px-3.5 py-2.5">
-                <code className="truncate font-mono text-xs text-foreground">
-                  {u.uuid}
-                </code>
+              <div className="hakimi-inset hakimi-code-row">
+                <code className="hakimi-code">{u.uuid}</code>
                 <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  title="复制 UUID"
-                  className="shrink-0 cursor-pointer"
+                  kind="ghost"
+                  size="sm"
+                  hasIconOnly
+                  renderIcon={Copy}
+                  iconDescription="复制 UUID"
                   onClick={() => copy(u.uuid)}
-                >
-                  <Copy />
-                </Button>
+                />
               </div>
-            </div>
+            </Tile>
           ))}
         </div>
       )}
 
       <UserDialog
-        key={editing?.id ?? "new"}
+        key={`${editing?.id ?? "new"}-${dialogOpen}`}
         editing={editing}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         onSaved={load}
       />
-    </div>
+    </>
   )
 }

@@ -1,7 +1,6 @@
 import { useState } from "react"
-import { RefreshCw } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { cn } from "cn"
+import { Button, SkeletonPlaceholder, Tile } from "@carbon/react"
+import { Renew } from "@carbon/icons-react"
 
 /** 设置页未加载时的兜底默认值（与后端 DEFAULT_HERO_API 一致） */
 const DEFAULT_HERO_API = "https://www.loliapi.com/acg/?size=1920x600"
@@ -36,27 +35,27 @@ export function HeroBanner({
   }
 
   return (
-    <div className={cn("nb-card relative overflow-hidden", className)}>
+    <Tile className={className ? `hakimi-hero ${className}` : "hakimi-hero"}>
       {status === "loading" && (
-        <div aria-hidden className="h-44 animate-pulse bg-main/15 sm:h-60" />
+        <SkeletonPlaceholder className="hakimi-hero__skeleton" />
       )}
       <img
         src={src}
         alt=""
         referrerPolicy="no-referrer"
-        className={cn(
-          "h-44 w-full object-cover object-center sm:h-60",
-          status === "loading" && "hidden"
-        )}
+        className={
+          status === "loading"
+            ? "hakimi-hero__img is-loading"
+            : "hakimi-hero__img"
+        }
         onLoad={() => setStatus("ready")}
         onError={() => setStatus("error")}
       />
-      <div className="absolute top-3 right-3">
-        <Button variant="tonal" size="sm" onClick={refresh}>
-          <RefreshCw />
+      <div className="hakimi-hero__actions">
+        <Button kind="secondary" size="sm" renderIcon={Renew} onClick={refresh}>
           换一张
         </Button>
       </div>
-    </div>
+    </Tile>
   )
 }
