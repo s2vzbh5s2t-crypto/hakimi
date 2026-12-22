@@ -248,7 +248,10 @@ export function OverviewView({
                     </Badge>
                   </div>
                   <div className="hakimi-node-card__name">{s.name}</div>
-                  <div className="hakimi-muted hakimi-mono">
+                  <div
+                    className="hakimi-node-card__host hakimi-muted hakimi-mono"
+                    title={`${s.host}:${s.port}`}
+                  >
                     {s.host}:{s.port}
                   </div>
                 </button>
@@ -258,7 +261,7 @@ export function OverviewView({
         </Card>
 
         {/* 协议分布 */}
-        <Card className="hakimi-span-4 hakimi-tile hakimi-tile--between">
+        <Card className="hakimi-span-4 hakimi-tile">
           <SectionTitle
             icon={KeyRegular}
             title="协议分布"
@@ -289,18 +292,30 @@ export function OverviewView({
                 ))}
               </div>
               <div className="hakimi-proto-list">
-                {protoStats.map(([type, count]) => (
-                  <div key={type} className="hakimi-proto-item">
-                    <span
-                      className="hakimi-proto-dot"
-                      style={{ backgroundColor: protoColor(type) }}
-                    />
-                    <span className="hakimi-proto-name">{type}</span>
-                    <span className="hakimi-muted hakimi-mono">
-                      {count} 个 · {Math.round((count / servers.length) * 100)}%
-                    </span>
-                  </div>
-                ))}
+                {protoStats.map(([type, count]) => {
+                  const pct = Math.round((count / servers.length) * 100)
+                  return (
+                    <div key={type} className="hakimi-proto-row">
+                      <span
+                        className="hakimi-proto-dot"
+                        style={{ backgroundColor: protoColor(type) }}
+                      />
+                      <span className="hakimi-proto-name">{type}</span>
+                      <span className="hakimi-proto-meter" aria-hidden="true">
+                        <span
+                          className="hakimi-proto-meter__fill"
+                          style={{
+                            width: `${pct}%`,
+                            backgroundColor: protoColor(type),
+                          }}
+                        />
+                      </span>
+                      <span className="hakimi-proto-count hakimi-mono">
+                        {count} 个 · {pct}%
+                      </span>
+                    </div>
+                  )
+                })}
               </div>
             </div>
           )}
@@ -309,7 +324,7 @@ export function OverviewView({
 
       <div className="hakimi-grid">
         {/* 快捷订阅 */}
-        <Card className="hakimi-span-7 hakimi-tile hakimi-tile--between">
+        <Card className="hakimi-span-7 hakimi-tile">
           <SectionTitle
             icon={RssRegular}
             title="快捷订阅"
@@ -387,7 +402,7 @@ export function OverviewView({
               </Button>
             }
           />
-          <div className="hakimi-stack-sm">
+          <div className="hakimi-param-grid">
             <div className="hakimi-inset hakimi-param-card">
               <code className="hakimi-code">?types=vless,trojan</code>
               <span className="hakimi-muted">按协议筛选</span>
