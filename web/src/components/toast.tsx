@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react"
-import { ToastNotification } from "@carbon/react"
+import { MessageBar } from "@fluentui/react-components"
+import type { MessageBarIntent } from "@fluentui/react-components"
 
 type ToastKind = "success" | "error" | "info"
 type ToastItem = { id: number; kind: ToastKind; message: string }
@@ -43,19 +44,21 @@ export const toast = {
   info: (message: string) => push("info", message),
 }
 
-/** 右下角 Carbon ToastNotification 容器（挂载在 App 根部） */
+const INTENT: Record<ToastKind, MessageBarIntent> = {
+  success: "success",
+  error: "error",
+  info: "info",
+}
+
+/** 右上角 MessageBar 容器（挂载在 App 根部） */
 export function ToastHost() {
   const list = useSyncExternalStore(subscribe, getSnapshot)
   return (
     <div className="hakimi-toasts" aria-live="polite">
       {list.map((t) => (
-        <ToastNotification
-          key={t.id}
-          kind={t.kind}
-          title={t.message}
-          lowContrast
-          onClose={() => remove(t.id)}
-        />
+        <MessageBar key={t.id} intent={INTENT[t.kind]}>
+          {t.message}
+        </MessageBar>
       ))}
     </div>
   )

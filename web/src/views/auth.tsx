@@ -1,6 +1,6 @@
 import { useState } from "react"
-import { Button, TextInput, Tile } from "@carbon/react"
-import { MagicWand } from "@carbon/icons-react"
+import { Button, Card, Field, Input } from "@fluentui/react-components"
+import { WandRegular } from "@fluentui/react-icons"
 import { toast } from "@/components/toast"
 import { api } from "@/lib/api"
 
@@ -35,10 +35,10 @@ export function AuthView({
 
   return (
     <div className="hakimi-auth">
-      <Tile className="hakimi-auth__tile">
+      <Card className="hakimi-auth__tile">
         <div className="hakimi-auth__brand">
           <span className="hakimi-auth__logo">
-            <MagicWand size={24} />
+            <WandRegular />
           </span>
           <div>
             <h1 className="hakimi-auth__title">Hakimi</h1>
@@ -49,38 +49,43 @@ export function AuthView({
         <form className="hakimi-auth__form" onSubmit={submit}>
           {!configured && (
             <>
-              <TextInput
-                id="p1"
+              <Field label="设置管理密码（至少 8 位）">
+                <Input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoFocus
+                />
+              </Field>
+              <Field label="确认密码">
+                <Input
+                  type="password"
+                  value={password2}
+                  onChange={(e) => setPassword2(e.target.value)}
+                />
+              </Field>
+            </>
+          )}
+          {configured && (
+            <Field label="管理密码">
+              <Input
                 type="password"
-                labelText="设置管理密码（至少 8 位）"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoFocus
               />
-              <TextInput
-                id="p2"
-                type="password"
-                labelText="确认密码"
-                value={password2}
-                onChange={(e) => setPassword2(e.target.value)}
-              />
-            </>
+            </Field>
           )}
-          {configured && (
-            <TextInput
-              id="p"
-              type="password"
-              labelText="管理密码"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoFocus
-            />
-          )}
-          <Button type="submit" size="lg" disabled={busy}>
+          <Button
+            type="submit"
+            appearance="primary"
+            size="large"
+            disabled={busy}
+          >
             {configured ? "登录" : "创建并登录"}
           </Button>
         </form>
-      </Tile>
+      </Card>
     </div>
   )
 }

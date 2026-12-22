@@ -1,17 +1,31 @@
 import { useEffect, useMemo, useState } from "react"
 import {
+  Badge,
   Button,
-  Modal,
+  Card,
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogSurface,
+  DialogTitle,
+  Field,
+  Input,
+  Option,
   Select,
-  SelectItem,
-  Tag,
-  TextInput,
-  Tile,
-} from "@carbon/react"
-import { Add, Copy, Edit, Renew, Rss, TrashCan } from "@carbon/icons-react"
+} from "@fluentui/react-components"
+import {
+  AddRegular,
+  ArrowClockwiseRegular,
+  CopyRegular,
+  DeleteRegular,
+  EditRegular,
+  RssRegular,
+} from "@fluentui/react-icons"
 import { toast } from "@/components/toast"
 import { api, type Subscription, type User } from "@/lib/api"
 import { PageHeader } from "@/components/page-header"
+import { IconButton } from "@/components/icon-button"
 
 function copy(text: string) {
   navigator.clipboard.writeText(text).then(() => toast.success("已复制"))
@@ -77,55 +91,66 @@ function SubDialog({
   }
 
   return (
-    <Modal
-      open={open}
-      size="md"
-      modalHeading={editing ? `编辑订阅 #${editing.id}` : "新建订阅"}
-      primaryButtonText="保存"
-      secondaryButtonText="取消"
-      primaryButtonDisabled={busy}
-      onRequestClose={() => onOpenChange(false)}
-      onSecondarySubmit={() => onOpenChange(false)}
-      onRequestSubmit={save}
-    >
-      <div className="hakimi-form">
-        <TextInput
-          id="sub-name"
-          labelText="名称"
-          value={name}
-          placeholder="我的订阅"
-          onChange={(e) => setName(e.target.value)}
-        />
-        <Select
-          id="sub-user"
-          labelText="绑定凭据"
-          value={userId}
-          onChange={(e) => setUserId(e.target.value)}
-        >
-          {users.map((u) => (
-            <SelectItem
-              key={u.id}
-              value={String(u.id)}
-              text={`#${u.id} ${u.email}`}
-            />
-          ))}
-        </Select>
-        <TextInput
-          id="sub-types"
-          labelText="协议过滤 types（留空=全部，逗号分隔）"
-          value={types}
-          placeholder="vless,trojan"
-          onChange={(e) => setTypes(e.target.value)}
-        />
-        <TextInput
-          id="sub-keywords"
-          labelText="关键词过滤（匹配名称/标签）"
-          value={keywords}
-          placeholder="香港,IEPL"
-          onChange={(e) => setKeywords(e.target.value)}
-        />
-      </div>
-    </Modal>
+    <Dialog open={open} onOpenChange={(_e, data) => onOpenChange(data.open)}>
+      <DialogSurface>
+        <DialogBody>
+          <DialogTitle>
+            {editing ? `编辑订阅 #${editing.id}` : "新建订阅"}
+          </DialogTitle>
+          <DialogContent>
+            <div className="hakimi-form">
+              <Field label="名称">
+                <Input
+                  value={name}
+                  placeholder="我的订阅"
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </Field>
+              <Field label="绑定凭据">
+                <Select
+                  value={userId}
+                  onChange={(e) => setUserId(e.target.value)}
+                >
+                  {users.map((u) => (
+                    <Option
+                      key={u.id}
+                      value={String(u.id)}
+                      text={`#${u.id} ${u.email}`}
+                    />
+                  ))}
+                </Select>
+              </Field>
+              <Field label="协议过滤 types（留空=全部，逗号分隔）">
+                <Input
+                  value={types}
+                  placeholder="vless,trojan"
+                  onChange={(e) => setTypes(e.target.value)}
+                />
+              </Field>
+              <Field label="关键词过滤（匹配名称/标签）">
+                <Input
+                  value={keywords}
+                  placeholder="香港,IEPL"
+                  onChange={(e) => setKeywords(e.target.value)}
+                />
+              </Field>
+            </div>
+          </DialogContent>
+          <DialogActions>
+            <Button appearance="secondary" onClick={() => onOpenChange(false)}>
+              取消
+            </Button>
+            <Button
+              appearance="primary"
+              disabled={busy}
+              onClick={() => void save()}
+            >
+              保存
+            </Button>
+          </DialogActions>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
   )
 }
 
@@ -186,13 +211,13 @@ export function SubsView() {
   return (
     <>
       <PageHeader
-        icon={Rss}
+        icon={RssRegular}
         title="订阅"
         description="按客户端 UA 自动输出 Clash / sing-box / URI 格式，可加 ?flag= 强制指定。"
         actions={
           <Button
-            kind="primary"
-            renderIcon={Add}
+            appearance="primary"
+            icon={<AddRegular />}
             onClick={() => {
               if (!users.length) {
                 toast.error("请先创建用户凭据")
@@ -207,20 +232,20 @@ export function SubsView() {
         }
       />
 
-      <Tile className="hakimi-tile">
+      <Card className="hakimi-tile">
         <span className="hakimi-section-title">URL 参数筛选</span>
         <div className="hakimi-proto-legend">
           <code className="hakimi-code-pill">?types=vless</code>
           <code className="hakimi-code-pill">?filter=香港</code>
           <code className="hakimi-code-pill">?flag=clash</code>
         </div>
-      </Tile>
+      </Card>
 
       {subs.length === 0 ? (
-        <Tile className="hakimi-empty-tile">
-          <Rss size={24} />
+        <Card className="hakimi-empty-tile">
+          <RssRegular />
           <span>暂无订阅</span>
-        </Tile>
+        </Card>
       ) : (
         <div className="hakimi-cards">
           {subs.map((s) => {
@@ -230,41 +255,32 @@ export function SubsView() {
             const url = subUrl(s.token)
 
             return (
-              <Tile key={s.id} className="hakimi-tile hakimi-card">
+              <Card key={s.id} className="hakimi-tile">
                 <div className="hakimi-card__top">
                   <div className="hakimi-inline">
                     <span className="hakimi-id">#{s.id}</span>
-                    <Tag type="cool-gray" size="sm">
+                    <Badge appearance="tint" color="informative">
                       凭据 #{s.user_id} {owner ? `· ${owner.email}` : ""}
-                    </Tag>
+                    </Badge>
                   </div>
                   <div className="hakimi-inline">
-                    <Button
-                      kind="ghost"
-                      size="sm"
-                      hasIconOnly
-                      renderIcon={Renew}
-                      iconDescription="轮换 token"
+                    <IconButton
+                      icon={ArrowClockwiseRegular}
+                      label="轮换 token"
                       onClick={() => rotate(s)}
                     />
-                    <Button
-                      kind="ghost"
-                      size="sm"
-                      hasIconOnly
-                      renderIcon={Edit}
-                      iconDescription="编辑"
+                    <IconButton
+                      icon={EditRegular}
+                      label="编辑"
                       onClick={() => {
                         setEditing(s)
                         setDialogOpen(true)
                       }}
                     />
-                    <Button
-                      kind="ghost"
-                      size="sm"
-                      hasIconOnly
-                      renderIcon={TrashCan}
-                      iconDescription="删除"
-                      className="hakimi-icon-danger"
+                    <IconButton
+                      icon={DeleteRegular}
+                      label="删除"
+                      danger
                       onClick={() => remove(s)}
                     />
                   </div>
@@ -275,14 +291,22 @@ export function SubsView() {
                   {(types.length > 0 || keywords.length > 0) && (
                     <div className="hakimi-tags">
                       {types.map((t) => (
-                        <Tag key={`t-${t}`} type="blue" size="sm">
+                        <Badge
+                          key={`t-${t}`}
+                          appearance="outline"
+                          color="brand"
+                        >
                           {t}
-                        </Tag>
+                        </Badge>
                       ))}
                       {keywords.map((k) => (
-                        <Tag key={`k-${k}`} type="gray" size="sm">
+                        <Badge
+                          key={`k-${k}`}
+                          appearance="outline"
+                          color="subtle"
+                        >
                           {k}
-                        </Tag>
+                        </Badge>
                       ))}
                     </div>
                   )}
@@ -291,15 +315,15 @@ export function SubsView() {
                 <div className="hakimi-inset hakimi-code-row">
                   <code className="hakimi-code hakimi-muted">{url}</code>
                   <Button
-                    kind="tertiary"
-                    size="sm"
-                    renderIcon={Copy}
+                    appearance="outline"
+                    size="small"
+                    icon={<CopyRegular />}
                     onClick={() => copy(url)}
                   >
                     复制
                   </Button>
                 </div>
-              </Tile>
+              </Card>
             )
           })}
         </div>

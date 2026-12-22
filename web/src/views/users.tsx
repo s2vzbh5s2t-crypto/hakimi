@@ -1,9 +1,29 @@
 import { useEffect, useMemo, useState } from "react"
-import { Button, Modal, Tag, TextInput, Tile, Toggle } from "@carbon/react"
-import { Add, Copy, Credentials, Edit, TrashCan } from "@carbon/icons-react"
+import {
+  Badge,
+  Button,
+  Card,
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogSurface,
+  DialogTitle,
+  Field,
+  Input,
+  Switch,
+} from "@fluentui/react-components"
+import {
+  AddRegular,
+  CopyRegular,
+  DeleteRegular,
+  EditRegular,
+  PeopleRegular,
+} from "@fluentui/react-icons"
 import { toast } from "@/components/toast"
 import { api, type User } from "@/lib/api"
 import { PageHeader } from "@/components/page-header"
+import { IconButton } from "@/components/icon-button"
 
 function copy(text: string) {
   navigator.clipboard.writeText(text).then(() => toast.success("已复制"))
@@ -46,42 +66,50 @@ function UserDialog({
   }
 
   return (
-    <Modal
-      open={open}
-      size="sm"
-      modalHeading={editing ? `编辑凭据 #${editing.id}` : "新建凭据"}
-      primaryButtonText="保存"
-      secondaryButtonText="取消"
-      primaryButtonDisabled={busy}
-      onRequestClose={() => onOpenChange(false)}
-      onSecondarySubmit={() => onOpenChange(false)}
-      onRequestSubmit={save}
-    >
-      <div className="hakimi-form">
-        <TextInput
-          id="user-email"
-          labelText="备注"
-          value={email}
-          placeholder="我的手机"
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <TextInput
-          id="user-uuid"
-          labelText="UUID（留空自动生成）"
-          value={uuid}
-          placeholder="自动生成"
-          onChange={(e) => setUuid(e.target.value)}
-        />
-        <Toggle
-          id="user-enabled"
-          labelText="启用此凭据"
-          labelA="停用"
-          labelB="启用"
-          toggled={enabled}
-          onToggle={setEnabled}
-        />
-      </div>
-    </Modal>
+    <Dialog open={open} onOpenChange={(_e, data) => onOpenChange(data.open)}>
+      <DialogSurface>
+        <DialogBody>
+          <DialogTitle>
+            {editing ? `编辑凭据 #${editing.id}` : "新建凭据"}
+          </DialogTitle>
+          <DialogContent>
+            <div className="hakimi-form">
+              <Field label="备注">
+                <Input
+                  value={email}
+                  placeholder="我的手机"
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </Field>
+              <Field label="UUID（留空自动生成）">
+                <Input
+                  value={uuid}
+                  placeholder="自动生成"
+                  onChange={(e) => setUuid(e.target.value)}
+                />
+              </Field>
+              <Switch
+                label="启用此凭据"
+                checked={enabled}
+                onChange={(_e, data) => setEnabled(data.checked)}
+              />
+            </div>
+          </DialogContent>
+          <DialogActions>
+            <Button appearance="secondary" onClick={() => onOpenChange(false)}>
+              取消
+            </Button>
+            <Button
+              appearance="primary"
+              disabled={busy}
+              onClick={() => void save()}
+            >
+              保存
+            </Button>
+          </DialogActions>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
   )
 }
 
@@ -122,13 +150,13 @@ export function UsersView() {
   return (
     <>
       <PageHeader
-        icon={Credentials}
+        icon={PeopleRegular}
         title="用户凭据"
         description="一份凭据 = 一个 UUID，trojan/SS 密码由它派生。按订阅或设备分开创建，丢失单独作废。"
         actions={
           <Button
-            kind="primary"
-            renderIcon={Add}
+            appearance="primary"
+            icon={<AddRegular />}
             onClick={() => {
               setEditing(null)
               setDialogOpen(true)
@@ -139,7 +167,7 @@ export function UsersView() {
         }
       />
 
-      <Tile className="hakimi-tile">
+      <Card className="hakimi-tile">
         <div className="hakimi-stats hakimi-stats--two">
           <div className="hakimi-stat-static">
             <span className="hakimi-stat__label">已启用</span>
@@ -150,49 +178,43 @@ export function UsersView() {
             <span className="hakimi-stat__value">{users.length}</span>
           </div>
         </div>
-      </Tile>
+      </Card>
 
       {users.length === 0 ? (
-        <Tile className="hakimi-empty-tile">
-          <Credentials size={24} />
+        <Card className="hakimi-empty-tile">
+          <PeopleRegular />
           <span>暂无凭据</span>
-        </Tile>
+        </Card>
       ) : (
         <div className="hakimi-cards">
           {users.map((u) => (
-            <Tile key={u.id} className="hakimi-tile hakimi-card">
+            <Card key={u.id} className="hakimi-tile">
               <div className="hakimi-card__top">
                 <div className="hakimi-inline">
                   <span className="hakimi-id">#{u.id}</span>
                   {u.enabled ? (
-                    <Tag type="green" size="sm">
+                    <Badge appearance="tint" color="success">
                       启用
-                    </Tag>
+                    </Badge>
                   ) : (
-                    <Tag type="gray" size="sm">
+                    <Badge appearance="tint" color="subtle">
                       停用
-                    </Tag>
+                    </Badge>
                   )}
                 </div>
                 <div className="hakimi-inline">
-                  <Button
-                    kind="ghost"
-                    size="sm"
-                    hasIconOnly
-                    renderIcon={Edit}
-                    iconDescription="编辑"
+                  <IconButton
+                    icon={EditRegular}
+                    label="编辑"
                     onClick={() => {
                       setEditing(u)
                       setDialogOpen(true)
                     }}
                   />
-                  <Button
-                    kind="ghost"
-                    size="sm"
-                    hasIconOnly
-                    renderIcon={TrashCan}
-                    iconDescription="删除"
-                    className="hakimi-icon-danger"
+                  <IconButton
+                    icon={DeleteRegular}
+                    label="删除"
+                    danger
                     onClick={() => remove(u)}
                   />
                 </div>
@@ -204,16 +226,13 @@ export function UsersView() {
 
               <div className="hakimi-inset hakimi-code-row">
                 <code className="hakimi-code">{u.uuid}</code>
-                <Button
-                  kind="ghost"
-                  size="sm"
-                  hasIconOnly
-                  renderIcon={Copy}
-                  iconDescription="复制 UUID"
+                <IconButton
+                  icon={CopyRegular}
+                  label="复制 UUID"
                   onClick={() => copy(u.uuid)}
                 />
               </div>
-            </Tile>
+            </Card>
           ))}
         </div>
       )}

@@ -27,7 +27,7 @@
 
 ## 界面
 
-IBM Carbon Design System 风格（`@carbon/react`），g10 浅灰主题，顶部横向导航（移动端收成抽屉）。
+Microsoft Fluent UI 风格（`@fluentui/react-components`，webLightTheme），顶部横向导航（移动端收成抽屉）。
 
 **总览** —— 节点/凭据/订阅一屏看完，协议分布、快捷订阅、订阅参数速查都在这：
 
@@ -155,7 +155,7 @@ GitHub 仓库 push
   └─ 其余 → 静态资源 → React SPA
 ```
 
-代码在 src/ 下分三层：routes 管 HTTP 和鉴权，services 是领域逻辑（节点配置的拼装、密码派生，照 Xboard 的语义来），render 是订阅渲染（Clash / sing-box / URI 三种输出）。前端在 web/，React 19 + IBM Carbon Design System（`@carbon/react`）。
+代码在 src/ 下分三层：routes 管 HTTP 和鉴权，services 是领域逻辑（节点配置的拼装、密码派生，照 Xboard 的语义来），render 是订阅渲染（Clash / sing-box / URI 三种输出）。前端在 web/，React 19 + Microsoft Fluent UI（`@fluentui/react-components`）。
 
 有一条设计原则值得说一下：节点的协议参数统一存在 `protocol_settings` 这个 JSON 里，它是唯一的存储格式。给后端的 config 和给客户端的订阅是两套独立的序列化，互不影响——加协议字段只用改存储语义，两边各自适配。
 

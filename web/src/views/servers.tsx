@@ -1,11 +1,18 @@
 import { useEffect, useMemo, useState } from "react"
-import { Button, Tag, Tile } from "@carbon/react"
-import { Add, Copy, Edit, ServerDns, TrashCan } from "@carbon/icons-react"
+import { Badge, Button, Card } from "@fluentui/react-components"
+import {
+  AddRegular,
+  CopyRegular,
+  DeleteRegular,
+  EditRegular,
+  ServerRegular,
+} from "@fluentui/react-icons"
 import { toast } from "@/components/toast"
 import { api, type Server } from "@/lib/api"
-import { protoTag } from "@/lib/proto-style"
+import { protoBadge } from "@/lib/proto-style"
 import { ServerDialog } from "@/components/server-dialog"
 import { PageHeader } from "@/components/page-header"
+import { IconButton } from "@/components/icon-button"
 
 export function ServersView() {
   const [servers, setServers] = useState<Server[]>([])
@@ -63,13 +70,13 @@ export function ServersView() {
   return (
     <>
       <PageHeader
-        icon={ServerDns}
+        icon={ServerRegular}
         title="节点"
         description="管理代理节点与协议传输配置，NodeID 即卡片左上角数字"
         actions={
           <Button
-            kind="primary"
-            renderIcon={Add}
+            appearance="primary"
+            icon={<AddRegular />}
             onClick={() => {
               setEditing(null)
               setDialogOpen(true)
@@ -80,7 +87,7 @@ export function ServersView() {
         }
       />
 
-      <Tile className="hakimi-tile">
+      <Card className="hakimi-tile">
         <div className="hakimi-section-head">
           <span className="hakimi-section-title">协议筛选</span>
           <span className="hakimi-muted hakimi-mono">
@@ -89,8 +96,8 @@ export function ServersView() {
         </div>
         <div className="hakimi-filter-row">
           <Button
-            size="sm"
-            kind={filterType === "all" ? "primary" : "tertiary"}
+            size="small"
+            appearance={filterType === "all" ? "primary" : "outline"}
             onClick={() => setFilterType("all")}
           >
             全部 ({servers.length})
@@ -98,63 +105,54 @@ export function ServersView() {
           {types.map(([t, count]) => (
             <Button
               key={t}
-              size="sm"
-              kind={filterType === t ? "primary" : "tertiary"}
+              size="small"
+              appearance={filterType === t ? "primary" : "outline"}
               onClick={() => setFilterType(t)}
             >
               {t} ({count})
             </Button>
           ))}
         </div>
-      </Tile>
+      </Card>
 
       {visibleServers.length === 0 ? (
-        <Tile className="hakimi-empty-tile">
-          <ServerDns size={24} />
+        <Card className="hakimi-empty-tile">
+          <ServerRegular />
           <span>
             {servers.length === 0
               ? "暂无节点，点右上角新建"
               : "当前筛选下没有节点"}
           </span>
-        </Tile>
+        </Card>
       ) : (
         <div className="hakimi-cards">
           {visibleServers.map((s) => (
-            <Tile key={s.id} className="hakimi-tile hakimi-card">
+            <Card key={s.id} className="hakimi-tile">
               <div className="hakimi-card__top">
                 <div className="hakimi-inline">
                   <span className="hakimi-id">#{s.id}</span>
-                  <Tag type={protoTag(s.type)} size="sm">
+                  <Badge appearance="tint" color={protoBadge(s.type)}>
                     {s.type}
-                  </Tag>
+                  </Badge>
                 </div>
                 <div className="hakimi-inline">
-                  <Button
-                    kind="ghost"
-                    size="sm"
-                    hasIconOnly
-                    renderIcon={Copy}
-                    iconDescription="复制此节点"
+                  <IconButton
+                    icon={CopyRegular}
+                    label="复制此节点"
                     onClick={() => duplicate(s)}
                   />
-                  <Button
-                    kind="ghost"
-                    size="sm"
-                    hasIconOnly
-                    renderIcon={Edit}
-                    iconDescription="编辑"
+                  <IconButton
+                    icon={EditRegular}
+                    label="编辑"
                     onClick={() => {
                       setEditing(s)
                       setDialogOpen(true)
                     }}
                   />
-                  <Button
-                    kind="ghost"
-                    size="sm"
-                    hasIconOnly
-                    renderIcon={TrashCan}
-                    iconDescription="删除"
-                    className="hakimi-icon-danger"
+                  <IconButton
+                    icon={DeleteRegular}
+                    label="删除"
+                    danger
                     onClick={() => remove(s)}
                   />
                 </div>
@@ -165,9 +163,9 @@ export function ServersView() {
                 {s.tags?.length > 0 && (
                   <div className="hakimi-tags">
                     {s.tags.map((tag) => (
-                      <Tag key={tag} type="gray" size="sm">
+                      <Badge key={tag} appearance="outline" color="subtle">
                         {tag}
-                      </Tag>
+                      </Badge>
                     ))}
                   </div>
                 )}
@@ -188,7 +186,7 @@ export function ServersView() {
                   </div>
                 </div>
               </div>
-            </Tile>
+            </Card>
           ))}
         </div>
       )}

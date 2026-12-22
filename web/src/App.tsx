@@ -1,30 +1,16 @@
 import { useEffect, useState } from "react"
+import { Button, Spinner, Tooltip } from "@fluentui/react-components"
 import {
-  Button,
-  Content,
-  Header,
-  HeaderGlobalAction,
-  HeaderGlobalBar,
-  HeaderMenuButton,
-  HeaderMenuItem,
-  HeaderName,
-  HeaderNavigation,
-  Loading,
-  SideNav,
-  SideNavDivider,
-  SideNavItems,
-  SideNavLink,
-} from "@carbon/react"
-import {
-  Credentials,
-  Dashboard,
-  Logout,
-  MagicWand,
-  Rss,
-  ServerDns,
-  Settings,
-} from "@carbon/icons-react"
-import type { CarbonIconType } from "@carbon/icons-react"
+  DashboardRegular,
+  NavigationRegular,
+  PeopleRegular,
+  RssRegular,
+  ServerRegular,
+  SettingsRegular,
+  SignOutRegular,
+  WandRegular,
+} from "@fluentui/react-icons"
+import type { FluentIcon } from "@fluentui/react-icons"
 import { api } from "@/lib/api"
 import { ToastHost } from "@/components/toast"
 import { AuthView } from "@/views/auth"
@@ -40,20 +26,20 @@ type TabId = "overview" | "servers" | "users" | "subs" | "settings"
 const NAV_ITEMS: {
   id: TabId
   label: string
-  icon: CarbonIconType
+  icon: FluentIcon
 }[] = [
-  { id: "overview", label: "总览", icon: Dashboard },
-  { id: "servers", label: "节点", icon: ServerDns },
-  { id: "users", label: "用户凭据", icon: Credentials },
-  { id: "subs", label: "订阅", icon: Rss },
-  { id: "settings", label: "设置", icon: Settings },
+  { id: "overview", label: "总览", icon: DashboardRegular },
+  { id: "servers", label: "节点", icon: ServerRegular },
+  { id: "users", label: "用户凭据", icon: PeopleRegular },
+  { id: "subs", label: "订阅", icon: RssRegular },
+  { id: "settings", label: "设置", icon: SettingsRegular },
 ]
 
 function Panel() {
   const [stage, setStage] = useState<Stage>("loading")
   const [configured, setConfigured] = useState(false)
   const [tab, setTab] = useState<TabId>("overview")
-  // 桌面端使用顶部横向导航；移动端使用抽屉式 SideNav
+  // 桌面端使用顶部横向导航；移动端使用抽屉式导航
   const [isDesktop, setIsDesktop] = useState(
     () => window.matchMedia("(min-width: 66rem)").matches
   )
@@ -98,9 +84,9 @@ function Panel() {
     return (
       <div className="hakimi-center-screen">
         <span className="hakimi-auth__logo">
-          <MagicWand size={24} />
+          <WandRegular />
         </span>
-        <Loading description="加载中" withOverlay={false} small />
+        <Spinner label="加载中" labelPosition="below" />
       </div>
     )
   }
@@ -113,84 +99,94 @@ function Panel() {
 
   return (
     <>
-      <Header aria-label="Hakimi" className="hakimi-header">
+      <header className="hakimi-shell-header">
         {!isDesktop && (
-          <HeaderMenuButton
+          <Button
+            appearance="subtle"
+            className="hakimi-menu-btn"
+            icon={<NavigationRegular />}
             aria-label={navExpanded ? "关闭菜单" : "打开菜单"}
-            isActive={navExpanded}
-            isCollapsible
             onClick={() => setNavExpanded((v) => !v)}
           />
         )}
-        <HeaderName
-          href="#overview"
-          prefix="Hakimi"
-          onClick={(e) => {
-            e.preventDefault()
-            navigate("overview")
-          }}
+        <button
+          type="button"
+          className="hakimi-brand"
+          onClick={() => navigate("overview")}
         >
-          中枢
-        </HeaderName>
-        <HeaderNavigation aria-label="主导航" className="hakimi-top-nav">
-          {NAV_ITEMS.map((item) => (
-            <HeaderMenuItem
-              key={item.id}
-              href={`#${item.id}`}
-              isActive={tab === item.id}
-              aria-current={tab === item.id ? "page" : undefined}
-              onClick={(e) => {
-                e.preventDefault()
-                navigate(item.id)
-              }}
-            >
-              {item.label}
-            </HeaderMenuItem>
-          ))}
-        </HeaderNavigation>
-        <HeaderGlobalBar>
-          <HeaderGlobalAction aria-label="退出登录" onClick={logout}>
-            <Logout size={20} />
-          </HeaderGlobalAction>
-        </HeaderGlobalBar>
-      </Header>
+          <span className="hakimi-brand__mark">
+            <WandRegular />
+          </span>
+          <span>Hakimi 中枢</span>
+        </button>
+        <nav className="hakimi-nav" aria-label="主导航">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`hakimi-nav-link${tab === item.id ? " is-active" : ""}`}
+                aria-current={tab === item.id ? "page" : undefined}
+                onClick={() => navigate(item.id)}
+              >
+                <Icon />
+                {item.label}
+              </button>
+            )
+          })}
+        </nav>
+        <div className="hakimi-header-actions">
+          <Tooltip content="退出登录" relationship="description">
+            <Button
+              appearance="subtle"
+              icon={<SignOutRegular />}
+              aria-label="退出登录"
+              onClick={logout}
+            />
+          </Tooltip>
+        </div>
+      </header>
 
-      {!isDesktop && (
-        <SideNav
-          aria-label="主导航"
-          expanded={navExpanded}
-          onOverlayClick={() => setNavExpanded(false)}
-        >
-          <SideNavItems>
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon
-              return (
-                <SideNavLink
-                  key={item.id}
-                  href={`#${item.id}`}
-                  renderIcon={Icon}
-                  isActive={tab === item.id}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    navigate(item.id)
-                  }}
-                >
-                  {item.label}
-                </SideNavLink>
-              )
-            })}
-            <SideNavDivider />
-          </SideNavItems>
-          <div className="hakimi-sidenav__footer">
-            <span>Cloudflare Workers + D1</span>
-            <Button kind="ghost" size="sm" renderIcon={Logout} onClick={logout}>
-              退出登录
-            </Button>
-          </div>
-        </SideNav>
+      {navExpanded && (
+        <div
+          className="hakimi-drawer-backdrop"
+          onClick={() => setNavExpanded(false)}
+        />
       )}
+      <nav
+        className={`hakimi-drawer${navExpanded ? " is-open" : ""}`}
+        aria-label="主导航"
+        aria-hidden={!isDesktop && !navExpanded}
+      >
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`hakimi-nav-link${tab === item.id ? " is-active" : ""}`}
+              aria-current={tab === item.id ? "page" : undefined}
+              onClick={() => navigate(item.id)}
+            >
+              <Icon />
+              {item.label}
+            </button>
+          )
+        })}
+        <div className="hakimi-drawer__footer">
+          <span>Cloudflare Workers + D1</span>
+          <Button
+            appearance="subtle"
+            icon={<SignOutRegular />}
+            onClick={logout}
+          >
+            退出登录
+          </Button>
+        </div>
+      </nav>
 
-      <Content className="hakimi-content">
+      <main className="hakimi-content">
         <div className="hakimi-viewport" key={tab}>
           {tab === "overview" && (
             <OverviewView key="overview" onNavigate={navigate} />
@@ -200,7 +196,7 @@ function Panel() {
           {tab === "subs" && <SubsView key="subs" />}
           {tab === "settings" && <SettingsView key="settings" />}
         </div>
-      </Content>
+      </main>
     </>
   )
 }

@@ -1,19 +1,18 @@
 import { useEffect, useMemo, useState } from "react"
-import { Button, Tag, Tile } from "@carbon/react"
+import { Badge, Button, Card } from "@fluentui/react-components"
 import {
-  Activity,
-  ArrowUpRight,
-  Copy,
-  Credentials,
-  Dashboard,
-  KeyValues,
-  Layers,
-  Renew,
-  Rss,
-  ServerDns,
-  Settings as SettingsIcon,
-  ShieldInfinity,
-} from "@carbon/icons-react"
+  ArrowClockwiseRegular,
+  ArrowUpRightRegular,
+  CopyRegular,
+  DashboardRegular,
+  KeyRegular,
+  PeopleRegular,
+  PulseRegular,
+  RssRegular,
+  ServerRegular,
+  SettingsRegular,
+  ShieldRegular,
+} from "@fluentui/react-icons"
 import { toast } from "@/components/toast"
 import {
   api,
@@ -22,8 +21,9 @@ import {
   type Subscription,
   type User,
 } from "@/lib/api"
-import { protoColor, protoTag } from "@/lib/proto-style"
+import { protoBadge, protoColor } from "@/lib/proto-style"
 import { PageHeader, SectionTitle } from "@/components/page-header"
+import { IconButton } from "@/components/icon-button"
 
 type TabId = "overview" | "servers" | "users" | "subs" | "settings"
 
@@ -93,22 +93,22 @@ export function OverviewView({
   return (
     <>
       <PageHeader
-        icon={Dashboard}
+        icon={DashboardRegular}
         title="总览"
         description="Hakimi 节点调度面板 · Cloudflare Workers + D1"
         actions={
           <>
             <Button
-              kind="tertiary"
-              renderIcon={Renew}
+              appearance="outline"
+              icon={<ArrowClockwiseRegular />}
               disabled={loading}
               onClick={() => void load()}
             >
               刷新
             </Button>
             <Button
-              kind="primary"
-              renderIcon={ServerDns}
+              appearance="primary"
+              icon={<ServerRegular />}
               onClick={() => onNavigate("servers")}
             >
               管理节点
@@ -126,10 +126,10 @@ export function OverviewView({
         >
           <span className="hakimi-kpi__head">
             <span className="hakimi-kpi__label">
-              <ServerDns size={16} />
+              <ServerRegular />
               节点
             </span>
-            <ArrowUpRight size={16} className="hakimi-kpi__arrow" />
+            <ArrowUpRightRegular className="hakimi-kpi__arrow" />
           </span>
           <span className="hakimi-kpi__value">
             {loading ? "–" : servers.length}
@@ -146,10 +146,10 @@ export function OverviewView({
         >
           <span className="hakimi-kpi__head">
             <span className="hakimi-kpi__label">
-              <Credentials size={16} />
+              <PeopleRegular />
               启用凭据
             </span>
-            <ArrowUpRight size={16} className="hakimi-kpi__arrow" />
+            <ArrowUpRightRegular className="hakimi-kpi__arrow" />
           </span>
           <span className="hakimi-kpi__value">
             {loading ? "–" : enabledUsers}
@@ -169,10 +169,10 @@ export function OverviewView({
         >
           <span className="hakimi-kpi__head">
             <span className="hakimi-kpi__label">
-              <Rss size={16} />
+              <RssRegular />
               订阅
             </span>
-            <ArrowUpRight size={16} className="hakimi-kpi__arrow" />
+            <ArrowUpRightRegular className="hakimi-kpi__arrow" />
           </span>
           <span className="hakimi-kpi__value">
             {loading ? "–" : subs.length}
@@ -187,10 +187,10 @@ export function OverviewView({
         >
           <span className="hakimi-kpi__head">
             <span className="hakimi-kpi__label">
-              <Layers size={16} />
+              <KeyRegular />
               协议种类
             </span>
-            <ArrowUpRight size={16} className="hakimi-kpi__arrow" />
+            <ArrowUpRightRegular className="hakimi-kpi__arrow" />
           </span>
           <span className="hakimi-kpi__value">
             {loading ? "–" : protoStats.length}
@@ -209,15 +209,16 @@ export function OverviewView({
 
       <div className="hakimi-grid">
         {/* 节点一览 */}
-        <Tile className="hakimi-span-8 hakimi-tile">
+        <Card className="hakimi-span-8 hakimi-tile">
           <SectionTitle
-            icon={Activity}
+            icon={PulseRegular}
             title="节点一览"
             action={
               <Button
-                kind="ghost"
-                size="sm"
-                renderIcon={ArrowUpRight}
+                appearance="subtle"
+                className="hakimi-btn-link"
+                size="small"
+                icon={<ArrowUpRightRegular />}
                 onClick={() => onNavigate("servers")}
               >
                 管理全部
@@ -242,9 +243,9 @@ export function OverviewView({
                 >
                   <div className="hakimi-node-card__top">
                     <span className="hakimi-id">#{s.id}</span>
-                    <Tag type={protoTag(s.type)} size="sm">
+                    <Badge appearance="tint" color={protoBadge(s.type)}>
                       {s.type}
-                    </Tag>
+                    </Badge>
                   </div>
                   <div className="hakimi-node-card__name">{s.name}</div>
                   <div className="hakimi-muted hakimi-mono">
@@ -254,12 +255,12 @@ export function OverviewView({
               ))}
             </div>
           )}
-        </Tile>
+        </Card>
 
         {/* 协议分布 */}
-        <Tile className="hakimi-span-4 hakimi-tile hakimi-tile--between">
+        <Card className="hakimi-span-4 hakimi-tile hakimi-tile--between">
           <SectionTitle
-            icon={Layers}
+            icon={KeyRegular}
             title="协议分布"
             action={
               <span className="hakimi-muted hakimi-mono">
@@ -303,20 +304,21 @@ export function OverviewView({
               </div>
             </div>
           )}
-        </Tile>
+        </Card>
       </div>
 
       <div className="hakimi-grid">
         {/* 快捷订阅 */}
-        <Tile className="hakimi-span-7 hakimi-tile hakimi-tile--between">
+        <Card className="hakimi-span-7 hakimi-tile hakimi-tile--between">
           <SectionTitle
-            icon={Rss}
+            icon={RssRegular}
             title="快捷订阅"
             action={
               <Button
-                kind="ghost"
-                size="sm"
-                renderIcon={ArrowUpRight}
+                appearance="subtle"
+                className="hakimi-btn-link"
+                size="small"
+                icon={<ArrowUpRightRegular />}
                 onClick={() => onNavigate("subs")}
               >
                 全部订阅
@@ -330,8 +332,8 @@ export function OverviewView({
             <div className="hakimi-empty hakimi-empty--row">
               <span>还没有订阅，创建后即可一键复制链接导入客户端</span>
               <Button
-                kind="tertiary"
-                size="sm"
+                appearance="outline"
+                size="small"
                 onClick={() => onNavigate("subs")}
               >
                 去创建
@@ -350,12 +352,9 @@ export function OverviewView({
                           凭据 #{s.user_id} {owner ? `· ${owner.email}` : ""}
                         </div>
                       </div>
-                      <Button
-                        kind="ghost"
-                        size="sm"
-                        hasIconOnly
-                        renderIcon={Copy}
-                        iconDescription="复制订阅链接"
+                      <IconButton
+                        icon={CopyRegular}
+                        label="复制订阅链接"
                         onClick={() =>
                           copy(subUrl(s.token), `已复制「${s.name}」订阅链接`)
                         }
@@ -369,18 +368,19 @@ export function OverviewView({
               </span>
             </div>
           )}
-        </Tile>
+        </Card>
 
         {/* 订阅参数速查 */}
-        <Tile className="hakimi-span-5 hakimi-tile">
+        <Card className="hakimi-span-5 hakimi-tile">
           <SectionTitle
-            icon={KeyValues}
+            icon={KeyRegular}
             title="订阅参数速查"
             action={
               <Button
-                kind="ghost"
-                size="sm"
-                renderIcon={SettingsIcon}
+                appearance="subtle"
+                className="hakimi-btn-link"
+                size="small"
+                icon={<SettingsRegular />}
                 onClick={() => onNavigate("settings")}
               >
                 下发模板
@@ -401,19 +401,20 @@ export function OverviewView({
               <span className="hakimi-muted">强制输出格式</span>
             </div>
           </div>
-        </Tile>
+        </Card>
       </div>
 
       {/* 后端通信 */}
-      <Tile className="hakimi-tile">
+      <Card className="hakimi-tile">
         <SectionTitle
-          icon={ShieldInfinity}
+          icon={ShieldRegular}
           title="后端通信"
           action={
             <Button
-              kind="ghost"
-              size="sm"
-              renderIcon={SettingsIcon}
+              appearance="subtle"
+              className="hakimi-btn-link"
+              size="small"
+              icon={<SettingsRegular />}
               onClick={() => onNavigate("settings")}
             >
               通信设置
@@ -427,12 +428,9 @@ export function OverviewView({
               <code className="hakimi-code">
                 {settings?.server_token ?? "…"}
               </code>
-              <Button
-                kind="ghost"
-                size="sm"
-                hasIconOnly
-                renderIcon={Copy}
-                iconDescription="复制 ApiKey"
+              <IconButton
+                icon={CopyRegular}
+                label="复制 ApiKey"
                 onClick={() =>
                   copy(settings?.server_token ?? "", "已复制 ApiKey")
                 }
@@ -455,7 +453,7 @@ export function OverviewView({
         <p className="hakimi-muted" style={{ margin: 0 }}>
           节点后端使用此 ApiKey 拉取配置并上报流量，轮询节奏可在设置页调整。
         </p>
-      </Tile>
+      </Card>
     </>
   )
 }

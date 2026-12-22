@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react"
-import { Button, TextArea, TextInput, Tile } from "@carbon/react"
 import {
-  Copy,
-  Renew,
-  Reset,
-  Settings as SettingsIcon,
-} from "@carbon/icons-react"
+  Button,
+  Card,
+  Field,
+  Input,
+  Textarea,
+} from "@fluentui/react-components"
+import {
+  ArrowClockwiseRegular,
+  CopyRegular,
+  SettingsRegular,
+} from "@fluentui/react-icons"
 import { toast } from "@/components/toast"
 import { api, type Settings } from "@/lib/api"
 import { PageHeader } from "@/components/page-header"
@@ -79,14 +84,14 @@ export function SettingsView() {
   return (
     <>
       <PageHeader
-        icon={SettingsIcon}
+        icon={SettingsRegular}
         title="系统设置"
         description="通信密钥、订阅路径、轮询频率与 Clash 模板。修改「订阅路径」或「轮询节奏」后记得点击保存按钮。"
       />
 
       <div className="hakimi-grid">
         {/* 通信密钥 */}
-        <Tile className="hakimi-span-12 hakimi-tile">
+        <Card className="hakimi-span-12 hakimi-tile">
           <div>
             <h3 className="hakimi-card__title">通信密钥（后端 ApiKey）</h3>
             <p className="hakimi-muted">
@@ -100,8 +105,8 @@ export function SettingsView() {
               </code>
             </div>
             <Button
-              kind="tertiary"
-              renderIcon={Copy}
+              appearance="outline"
+              icon={<CopyRegular />}
               onClick={() =>
                 navigator.clipboard
                   .writeText(settings?.server_token ?? "")
@@ -110,14 +115,19 @@ export function SettingsView() {
             >
               复制
             </Button>
-            <Button kind="danger" renderIcon={Renew} onClick={rotateToken}>
+            <Button
+              appearance="primary"
+              className="hakimi-btn-danger"
+              icon={<ArrowClockwiseRegular />}
+              onClick={rotateToken}
+            >
               轮换
             </Button>
           </div>
-        </Tile>
+        </Card>
 
         {/* 订阅路径 */}
-        <Tile className="hakimi-span-6 hakimi-tile">
+        <Card className="hakimi-span-6 hakimi-tile">
           <div>
             <h3 className="hakimi-card__title">订阅路径</h3>
             <p className="hakimi-muted">
@@ -126,20 +136,18 @@ export function SettingsView() {
           </div>
           <div className="hakimi-path-row">
             <span className="hakimi-muted hakimi-mono">/</span>
-            <TextInput
-              id="subscribe-path"
-              labelText="订阅路径"
-              hideLabel
+            <Input
+              aria-label="订阅路径"
               className="hakimi-path-input"
               value={subscribePath}
               onChange={(e) => setSubscribePath(e.target.value)}
             />
             <span className="hakimi-muted hakimi-mono">/&lt;token&gt;</span>
           </div>
-        </Tile>
+        </Card>
 
         {/* 轮询节奏 */}
-        <Tile className="hakimi-span-6 hakimi-tile">
+        <Card className="hakimi-span-6 hakimi-tile">
           <div>
             <h3 className="hakimi-card__title">
               后端轮询节奏（下发 base_config）
@@ -150,33 +158,33 @@ export function SettingsView() {
           </div>
           <div className="hakimi-inline-form">
             <div className="hakimi-inline-form__narrow">
-              <TextInput
-                id="pull-interval"
-                type="number"
-                labelText="pull_interval"
-                min={30}
-                value={pullInterval}
-                onChange={(e) => setPullInterval(e.target.value)}
-              />
+              <Field label="pull_interval">
+                <Input
+                  type="number"
+                  min={30}
+                  value={pullInterval}
+                  onChange={(e) => setPullInterval(e.target.value)}
+                />
+              </Field>
             </div>
             <div className="hakimi-inline-form__narrow">
-              <TextInput
-                id="push-interval"
-                type="number"
-                labelText="push_interval"
-                min={30}
-                value={pushInterval}
-                onChange={(e) => setPushInterval(e.target.value)}
-              />
+              <Field label="push_interval">
+                <Input
+                  type="number"
+                  min={30}
+                  value={pushInterval}
+                  onChange={(e) => setPushInterval(e.target.value)}
+                />
+              </Field>
             </div>
-            <Button kind="primary" onClick={saveGeneral}>
+            <Button appearance="primary" onClick={saveGeneral}>
               保存基础设置
             </Button>
           </div>
-        </Tile>
+        </Card>
 
         {/* mihomo template */}
-        <Tile className="hakimi-span-12 hakimi-tile">
+        <Card className="hakimi-span-12 hakimi-tile">
           <div>
             <h3 className="hakimi-card__title">mihomo（Clash）下发模板</h3>
             <p className="hakimi-muted" style={{ lineHeight: 1.6 }}>
@@ -190,23 +198,22 @@ export function SettingsView() {
               ）；注入后为空的策略组自动移除。
             </p>
           </div>
-          <TextArea
-            id="clash-template"
-            labelText="模板 YAML"
-            hideLabel
-            rows={18}
-            className="hakimi-template-area"
-            spellCheck={false}
-            value={clashTemplate}
-            onChange={(e) => setClashTemplate(e.target.value)}
-          />
+          <Field label="模板 YAML">
+            <Textarea
+              rows={18}
+              className="hakimi-template-area"
+              spellCheck={false}
+              value={clashTemplate}
+              onChange={(e) => setClashTemplate(e.target.value)}
+            />
+          </Field>
           <div className="hakimi-inline-form">
-            <Button kind="primary" onClick={saveTemplate}>
+            <Button appearance="primary" onClick={saveTemplate}>
               保存模板
             </Button>
             <Button
-              kind="tertiary"
-              renderIcon={Reset}
+              appearance="outline"
+              icon={<ArrowClockwiseRegular />}
               onClick={() =>
                 setClashTemplate(settings?.clash_template_default ?? "")
               }
@@ -214,7 +221,7 @@ export function SettingsView() {
               恢复默认
             </Button>
           </div>
-        </Tile>
+        </Card>
       </div>
     </>
   )
