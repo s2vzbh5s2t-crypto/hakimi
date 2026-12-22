@@ -16,7 +16,6 @@ export function SettingsView() {
   const [pullInterval, setPullInterval] = useState("60")
   const [pushInterval, setPushInterval] = useState("60")
   const [clashTemplate, setClashTemplate] = useState("")
-  const [heroApi, setHeroApi] = useState("")
 
   async function load() {
     try {
@@ -26,7 +25,6 @@ export function SettingsView() {
       setPullInterval(String(s.pull_interval))
       setPushInterval(String(s.push_interval))
       setClashTemplate(s.clash_template)
-      setHeroApi(s.hero_image_api)
     } catch (err) {
       toast.error((err as Error).message)
     }
@@ -78,26 +76,12 @@ export function SettingsView() {
     }
   }
 
-  async function saveHero() {
-    try {
-      await api("/api/admin/settings", {
-        method: "PUT",
-        body: { hero_image_api: heroApi },
-      })
-      toast.success("已保存")
-      // 重新拉取，让输入框回显后端归一化后的值（留空会存默认地址）
-      void Promise.resolve().then(load)
-    } catch (err) {
-      toast.error((err as Error).message)
-    }
-  }
-
   return (
     <>
       <PageHeader
         icon={SettingsIcon}
         title="系统设置"
-        description="通信密钥、订阅路径、轮询频率、首图接口与 Clash 模板。修改「订阅路径」或「轮询节奏」后记得点击保存按钮。"
+        description="通信密钥、订阅路径、轮询频率与 Clash 模板。修改「订阅路径」或「轮询节奏」后记得点击保存按钮。"
       />
 
       <div className="hakimi-grid">
@@ -187,37 +171,6 @@ export function SettingsView() {
             </div>
             <Button kind="primary" onClick={saveGeneral}>
               保存基础设置
-            </Button>
-          </div>
-        </Tile>
-
-        {/* 首图接口 */}
-        <Tile className="hakimi-span-12 hakimi-tile">
-          <div>
-            <h3 className="hakimi-card__title">首图接口</h3>
-            <p className="hakimi-muted">
-              总览页顶部横幅的数据源，填直接返回图片（image/*）的地址；留空恢复默认。保存后切到总览页生效。
-            </p>
-          </div>
-          <div className="hakimi-inline-form">
-            <div className="hakimi-inline-form__grow">
-              <TextInput
-                id="hero-api"
-                labelText="首图接口地址"
-                placeholder="https://…（留空用默认）"
-                value={heroApi}
-                onChange={(e) => setHeroApi(e.target.value)}
-              />
-            </div>
-            <Button kind="primary" onClick={saveHero}>
-              保存首图设置
-            </Button>
-            <Button
-              kind="tertiary"
-              renderIcon={Reset}
-              onClick={() => setHeroApi("")}
-            >
-              恢复默认
             </Button>
           </div>
         </Tile>

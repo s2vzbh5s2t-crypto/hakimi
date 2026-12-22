@@ -27,7 +27,7 @@
 
 ## 界面
 
-IBM Carbon Design System 风格（`@carbon/react`），g10 浅灰主题，左侧固定侧边栏（移动端收成抽屉）。
+IBM Carbon Design System 风格（`@carbon/react`），g10 浅灰主题，顶部横向导航（移动端收成抽屉）。
 
 **总览** —— 节点/凭据/订阅一屏看完，协议分布、快捷订阅、订阅参数速查都在这：
 

@@ -6,7 +6,9 @@ import {
   HeaderGlobalAction,
   HeaderGlobalBar,
   HeaderMenuButton,
+  HeaderMenuItem,
   HeaderName,
+  HeaderNavigation,
   Loading,
   SideNav,
   SideNavDivider,
@@ -51,10 +53,11 @@ function Panel() {
   const [stage, setStage] = useState<Stage>("loading")
   const [configured, setConfigured] = useState(false)
   const [tab, setTab] = useState<TabId>("overview")
-  // 桌面端（>= 66rem）侧栏常驻展开，移动端默认收起成抽屉
-  const [navExpanded, setNavExpanded] = useState(
-    () => window.innerWidth >= 1056
+  // 桌面端使用顶部横向导航；移动端使用抽屉式 SideNav
+  const [isDesktop, setIsDesktop] = useState(
+    () => window.matchMedia("(min-width: 66rem)").matches
   )
+  const [navExpanded, setNavExpanded] = useState(false)
 
   useEffect(() => {
     api<{ configured: boolean; authed: boolean }>("/api/admin/me")
@@ -73,7 +76,10 @@ function Panel() {
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 66rem)")
-    const onChange = (e: MediaQueryListEvent) => setNavExpanded(e.matches)
+    const onChange = (e: MediaQueryListEvent) => {
+      setIsDesktop(e.matches)
+      if (e.matches) setNavExpanded(false)
+    }
     mq.addEventListener("change", onChange)
     return () => mq.removeEventListener("change", onChange)
   }, [])
@@ -85,7 +91,7 @@ function Panel() {
 
   function navigate(next: TabId) {
     setTab(next)
-    if (window.innerWidth < 1056) setNavExpanded(false)
+    setNavExpanded(false)
   }
 
   if (stage === "loading") {
@@ -107,24 +113,41 @@ function Panel() {
 
   return (
     <>
-      <Header aria-label="Hakimi">
-        <HeaderMenuButton
-          aria-label={navExpanded ? "关闭菜单" : "打开菜单"}
-          className="hakimi-menu-toggle"
-          isActive={navExpanded}
-          isCollapsible
-          onClick={() => setNavExpanded((v) => !v)}
-        />
+      <Header aria-label="Hakimi" className="hakimi-header">
+        {!isDesktop && (
+          <HeaderMenuButton
+            aria-label={navExpanded ? "关闭菜单" : "打开菜单"}
+            isActive={navExpanded}
+            isCollapsible
+            onClick={() => setNavExpanded((v) => !v)}
+          />
+        )}
         <HeaderName
           href="#overview"
-          prefix=""
+          prefix="Hakimi"
           onClick={(e) => {
             e.preventDefault()
             navigate("overview")
           }}
         >
-          Hakimi
+          中枢
         </HeaderName>
+        <HeaderNavigation aria-label="主导航" className="hakimi-top-nav">
+          {NAV_ITEMS.map((item) => (
+            <HeaderMenuItem
+              key={item.id}
+              href={`#${item.id}`}
+              isActive={tab === item.id}
+              aria-current={tab === item.id ? "page" : undefined}
+              onClick={(e) => {
+                e.preventDefault()
+                navigate(item.id)
+              }}
+            >
+              {item.label}
+            </HeaderMenuItem>
+          ))}
+        </HeaderNavigation>
         <HeaderGlobalBar>
           <HeaderGlobalAction aria-label="退出登录" onClick={logout}>
             <Logout size={20} />
@@ -132,38 +155,40 @@ function Panel() {
         </HeaderGlobalBar>
       </Header>
 
-      <SideNav
-        aria-label="主导航"
-        expanded={navExpanded}
-        onOverlayClick={() => setNavExpanded(false)}
-      >
-        <SideNavItems>
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon
-            return (
-              <SideNavLink
-                key={item.id}
-                href={`#${item.id}`}
-                renderIcon={Icon}
-                isActive={tab === item.id}
-                onClick={(e) => {
-                  e.preventDefault()
-                  navigate(item.id)
-                }}
-              >
-                {item.label}
-              </SideNavLink>
-            )
-          })}
-          <SideNavDivider />
-        </SideNavItems>
-        <div className="hakimi-sidenav__footer">
-          <span>Cloudflare Workers + D1</span>
-          <Button kind="ghost" size="sm" renderIcon={Logout} onClick={logout}>
-            退出登录
-          </Button>
-        </div>
-      </SideNav>
+      {!isDesktop && (
+        <SideNav
+          aria-label="主导航"
+          expanded={navExpanded}
+          onOverlayClick={() => setNavExpanded(false)}
+        >
+          <SideNavItems>
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon
+              return (
+                <SideNavLink
+                  key={item.id}
+                  href={`#${item.id}`}
+                  renderIcon={Icon}
+                  isActive={tab === item.id}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    navigate(item.id)
+                  }}
+                >
+                  {item.label}
+                </SideNavLink>
+              )
+            })}
+            <SideNavDivider />
+          </SideNavItems>
+          <div className="hakimi-sidenav__footer">
+            <span>Cloudflare Workers + D1</span>
+            <Button kind="ghost" size="sm" renderIcon={Logout} onClick={logout}>
+              退出登录
+            </Button>
+          </div>
+        </SideNav>
+      )}
 
       <Content className="hakimi-content">
         <div className="hakimi-viewport" key={tab}>
