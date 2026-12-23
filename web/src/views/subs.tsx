@@ -11,7 +11,6 @@ import {
   DialogTitle,
   Field,
   Input,
-  Option,
   Select,
 } from "@fluentui/react-components"
 import {
@@ -112,11 +111,9 @@ function SubDialog({
                   onChange={(e) => setUserId(e.target.value)}
                 >
                   {users.map((u) => (
-                    <Option
-                      key={u.id}
-                      value={String(u.id)}
-                      text={`#${u.id} ${u.email}`}
-                    />
+                    <option key={u.id} value={String(u.id)}>
+                      #{u.id} {u.email}
+                    </option>
                   ))}
                 </Select>
               </Field>

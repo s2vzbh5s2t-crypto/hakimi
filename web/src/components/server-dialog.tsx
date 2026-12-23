@@ -10,7 +10,6 @@ import {
   DialogTitle,
   Field,
   Input,
-  Option,
   Select,
   Switch,
 } from "@fluentui/react-components"
@@ -92,7 +91,9 @@ function SelectField({
     <Field label={label}>
       <Select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
         {options.map(([v, l]) => (
-          <Option key={v} value={v} text={l} />
+          <option key={v} value={v}>
+            {l}
+          </option>
         ))}
       </Select>
     </Field>
