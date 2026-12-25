@@ -4,15 +4,18 @@ import {
   Card,
   Field,
   Input,
+  Switch,
   Textarea,
 } from "@fluentui/react-components"
 import {
   ArrowClockwiseRegular,
   CopyRegular,
   SettingsRegular,
+  WeatherMoonRegular,
 } from "@fluentui/react-icons"
 import { toast } from "@/components/toast"
 import { api, type Settings } from "@/lib/api"
+import { useThemeMode } from "@/lib/theme"
 import { PageHeader } from "@/components/page-header"
 
 export function SettingsView() {
@@ -21,6 +24,7 @@ export function SettingsView() {
   const [pullInterval, setPullInterval] = useState("60")
   const [pushInterval, setPushInterval] = useState("60")
   const [clashTemplate, setClashTemplate] = useState("")
+  const { mode, setMode } = useThemeMode()
 
   async function load() {
     try {
@@ -35,7 +39,6 @@ export function SettingsView() {
     }
   }
   useEffect(() => {
-    // 规则不允许 effect 直接同步调用含 setState 的函数，推迟到微任务
     void Promise.resolve().then(load)
   }, [])
 
@@ -86,10 +89,32 @@ export function SettingsView() {
       <PageHeader
         icon={SettingsRegular}
         title="系统设置"
-        description="通信密钥、订阅路径、轮询频率与 Clash 模板。修改「订阅路径」或「轮询节奏」后记得点击保存按钮。"
+        description="外观主题、通信密钥、订阅路径、轮询频率与 Clash 下发模板。"
       />
 
       <div className="hakimi-grid">
+        {/* 外观设置 */}
+        <Card className="hakimi-span-12 hakimi-tile">
+          <div className="hakimi-section-head">
+            <div>
+              <h3 className="hakimi-card__title hakimi-inline">
+                <WeatherMoonRegular />
+                外观主题
+              </h3>
+              <p className="hakimi-muted" style={{ margin: "0.2rem 0 0" }}>
+                Windows 11 Mica 风格浅色 / 深色主题即时切换
+              </p>
+            </div>
+            <Switch
+              label={mode === "dark" ? "深色模式" : "浅色模式"}
+              checked={mode === "dark"}
+              onChange={(_e, data) =>
+                setMode(data.checked ? "dark" : "light")
+              }
+            />
+          </div>
+        </Card>
+
         {/* 通信密钥 */}
         <Card className="hakimi-span-12 hakimi-tile">
           <div>

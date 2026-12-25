@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from "react"
-import { Badge, Button, Card } from "@fluentui/react-components"
+import {
+  Badge,
+  Button,
+  Card,
+  CounterBadge,
+  Tab,
+  TabList,
+} from "@fluentui/react-components"
 import {
   AddRegular,
   CopyRegular,
@@ -9,12 +16,12 @@ import {
 } from "@fluentui/react-icons"
 import { toast } from "@/components/toast"
 import { api, type Server } from "@/lib/api"
-import { protoBadge } from "@/lib/proto-style"
+import { protoBadge, protoGradient, protoShort } from "@/lib/proto-style"
 import { ServerDialog } from "@/components/server-dialog"
 import { PageHeader } from "@/components/page-header"
 import { IconButton } from "@/components/icon-button"
 
-export function ServersView() {
+export function ServersView({ query = "" }: { query?: string }) {
   const [servers, setServers] = useState<Server[]>([])
   const [filterType, setFilterType] = useState<string>("all")
   const [editing, setEditing] = useState<Server | null>(null)
@@ -28,7 +35,6 @@ export function ServersView() {
     }
   }
   useEffect(() => {
-    // 规则不允许 effect 直接同步调用含 setState 的函数，推迟到微任务
     void Promise.resolve().then(load)
   }, [])
 
@@ -59,20 +65,27 @@ export function ServersView() {
     return Array.from(counts.entries())
   }, [servers])
 
-  const visibleServers = useMemo(
-    () =>
-      filterType === "all"
-        ? servers
-        : servers.filter((s) => s.type === filterType),
-    [servers, filterType]
-  )
+  const visibleServers = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return servers.filter((s) => {
+      if (filterType !== "all" && s.type !== filterType) return false
+      if (!q) return true
+      return (
+        s.name.toLowerCase().includes(q) ||
+        s.host.toLowerCase().includes(q) ||
+        s.type.toLowerCase().includes(q) ||
+        String(s.id).includes(q) ||
+        (s.tags ?? []).some((t) => t.toLowerCase().includes(q))
+      )
+    })
+  }, [servers, filterType, query])
 
   return (
     <>
       <PageHeader
         icon={ServerRegular}
         title="节点"
-        description="管理代理节点与协议传输配置，NodeID 即卡片左上角数字"
+        description="管理代理节点与协议传输配置，支持按协议分类与顶部搜索实时筛选"
         actions={
           <Button
             appearance="primary"
@@ -87,33 +100,33 @@ export function ServersView() {
         }
       />
 
-      <Card className="hakimi-tile">
-        <div className="hakimi-section-head">
-          <span className="hakimi-section-title">协议筛选</span>
-          <span className="hakimi-muted hakimi-mono">
-            共 {servers.length} 个节点
-          </span>
-        </div>
-        <div className="hakimi-filter-row">
-          <Button
-            size="small"
-            appearance={filterType === "all" ? "primary" : "outline"}
-            onClick={() => setFilterType("all")}
-          >
-            全部 ({servers.length})
-          </Button>
+      {/* Microsoft Store 分类标签栏 */}
+      <div className="store-tablist-wrap">
+        <TabList
+          appearance="subtle"
+          selectedValue={filterType}
+          onTabSelect={(_e, data) => setFilterType(String(data.value))}
+        >
+          <Tab value="all">
+            <span className="hakimi-inline">
+              全部
+              <CounterBadge
+                count={servers.length}
+                size="small"
+                appearance="ghost"
+              />
+            </span>
+          </Tab>
           {types.map(([t, count]) => (
-            <Button
-              key={t}
-              size="small"
-              appearance={filterType === t ? "primary" : "outline"}
-              onClick={() => setFilterType(t)}
-            >
-              {t} ({count})
-            </Button>
+            <Tab key={t} value={t}>
+              <span className="hakimi-inline">
+                {t}
+                <CounterBadge count={count} size="small" appearance="ghost" />
+              </span>
+            </Tab>
           ))}
-        </div>
-      </Card>
+        </TabList>
+      </div>
 
       {visibleServers.length === 0 ? (
         <Card className="hakimi-empty-tile">
@@ -121,20 +134,34 @@ export function ServersView() {
           <span>
             {servers.length === 0
               ? "暂无节点，点右上角新建"
-              : "当前筛选下没有节点"}
+              : "当前筛选或搜索下没有匹配节点"}
           </span>
         </Card>
       ) : (
         <div className="hakimi-cards">
           {visibleServers.map((s) => (
-            <Card key={s.id} className="hakimi-tile">
+            <Card key={s.id} className="store-app-card">
               <div className="hakimi-card__top">
-                <div className="hakimi-inline">
-                  <span className="hakimi-id">#{s.id}</span>
-                  <Badge appearance="tint" color={protoBadge(s.type)}>
-                    {s.type}
-                  </Badge>
+                <div className="store-card-head">
+                  <span
+                    className="store-squircle"
+                    style={{ background: protoGradient(s.type) }}
+                  >
+                    {protoShort(s.type)}
+                  </span>
+                  <div className="store-card-head__text">
+                    <h3 className="hakimi-card__title" title={s.name}>
+                      {s.name}
+                    </h3>
+                    <div className="hakimi-inline">
+                      <span className="hakimi-id">#{s.id}</span>
+                      <Badge appearance="tint" color={protoBadge(s.type)}>
+                        {s.type}
+                      </Badge>
+                    </div>
+                  </div>
                 </div>
+
                 <div className="hakimi-inline">
                   <IconButton
                     icon={CopyRegular}
@@ -158,23 +185,22 @@ export function ServersView() {
                 </div>
               </div>
 
-              <div className="hakimi-card__body">
-                <h3 className="hakimi-card__title">{s.name}</h3>
-                {s.tags?.length > 0 && (
-                  <div className="hakimi-tags">
-                    {s.tags.map((tag) => (
-                      <Badge key={tag} appearance="outline" color="subtle">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </div>
+              {s.tags?.length > 0 && (
+                <div className="hakimi-tags">
+                  {s.tags.map((tag) => (
+                    <Badge key={tag} appearance="outline" color="subtle">
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
+              )}
 
               <div className="hakimi-inset hakimi-meta-grid">
                 <div className="hakimi-meta-grid__wide">
                   <div className="hakimi-meta-label">连接地址</div>
-                  <div className="hakimi-meta-value hakimi-mono">{s.host}</div>
+                  <div className="hakimi-meta-value hakimi-mono" title={s.host}>
+                    {s.host}
+                  </div>
                 </div>
                 <div>
                   <div className="hakimi-meta-label">端口 / 服务</div>

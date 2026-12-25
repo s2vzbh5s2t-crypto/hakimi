@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -113,7 +114,7 @@ function UserDialog({
   )
 }
 
-export function UsersView() {
+export function UsersView({ query = "" }: { query?: string }) {
   const [users, setUsers] = useState<User[]>([])
   const [editing, setEditing] = useState<User | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -126,7 +127,6 @@ export function UsersView() {
     }
   }
   useEffect(() => {
-    // 规则不允许 effect 直接同步调用含 setState 的函数，推迟到微任务
     void Promise.resolve().then(load)
   }, [])
 
@@ -146,6 +146,17 @@ export function UsersView() {
     () => users.filter((u) => u.enabled !== 0).length,
     [users]
   )
+
+  const visibleUsers = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return users
+    return users.filter(
+      (u) =>
+        (u.email ?? "").toLowerCase().includes(q) ||
+        u.uuid.toLowerCase().includes(q) ||
+        String(u.id).includes(q)
+    )
+  }, [users, query])
 
   return (
     <>
@@ -167,73 +178,81 @@ export function UsersView() {
         }
       />
 
-      <Card className="hakimi-tile">
-        <div className="hakimi-stats hakimi-stats--two">
-          <div className="hakimi-stat-static">
-            <span className="hakimi-stat__label">已启用</span>
-            <span className="hakimi-stat__value">{enabledCount}</span>
-          </div>
-          <div className="hakimi-stat-static">
-            <span className="hakimi-stat__label">总凭据</span>
-            <span className="hakimi-stat__value">{users.length}</span>
-          </div>
+      <div className="hakimi-stats hakimi-stats--two">
+        <div className="hakimi-stat-static">
+          <span className="hakimi-stat__label">已启用凭据</span>
+          <span className="hakimi-stat__value">{enabledCount}</span>
         </div>
-      </Card>
+        <div className="hakimi-stat-static">
+          <span className="hakimi-stat__label">总凭据数</span>
+          <span className="hakimi-stat__value">{users.length}</span>
+        </div>
+      </div>
 
-      {users.length === 0 ? (
+      {visibleUsers.length === 0 ? (
         <Card className="hakimi-empty-tile">
           <PeopleRegular />
-          <span>暂无凭据</span>
+          <span>{users.length === 0 ? "暂无凭据" : "没有匹配的凭据"}</span>
         </Card>
       ) : (
         <div className="hakimi-cards">
-          {users.map((u) => (
-            <Card key={u.id} className="hakimi-tile">
-              <div className="hakimi-card__top">
-                <div className="hakimi-inline">
-                  <span className="hakimi-id">#{u.id}</span>
-                  {u.enabled ? (
-                    <Badge appearance="tint" color="success">
-                      启用
-                    </Badge>
-                  ) : (
-                    <Badge appearance="tint" color="subtle">
-                      停用
-                    </Badge>
-                  )}
-                </div>
-                <div className="hakimi-inline">
-                  <IconButton
-                    icon={EditRegular}
-                    label="编辑"
-                    onClick={() => {
-                      setEditing(u)
-                      setDialogOpen(true)
-                    }}
-                  />
-                  <IconButton
-                    icon={DeleteRegular}
-                    label="删除"
-                    danger
-                    onClick={() => remove(u)}
-                  />
-                </div>
-              </div>
+          {visibleUsers.map((u) => {
+            const displayName = u.email || `凭据 #${u.id}`
+            return (
+              <Card key={u.id} className="store-app-card">
+                <div className="hakimi-card__top">
+                  <div className="store-card-head">
+                    <Avatar
+                      name={displayName}
+                      color={u.enabled ? "colorful" : "neutral"}
+                      size={40}
+                    />
+                    <div className="store-card-head__text">
+                      <h3 className="hakimi-card__title">{displayName}</h3>
+                      <div className="hakimi-inline">
+                        <span className="hakimi-id">#{u.id}</span>
+                        {u.enabled ? (
+                          <Badge appearance="tint" color="success">
+                            启用
+                          </Badge>
+                        ) : (
+                          <Badge appearance="tint" color="subtle">
+                            停用
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  </div>
 
-              <h3 className="hakimi-card__title">
-                {u.email || `凭据 #${u.id}`}
-              </h3>
+                  <div className="hakimi-inline">
+                    <IconButton
+                      icon={EditRegular}
+                      label="编辑"
+                      onClick={() => {
+                        setEditing(u)
+                        setDialogOpen(true)
+                      }}
+                    />
+                    <IconButton
+                      icon={DeleteRegular}
+                      label="删除"
+                      danger
+                      onClick={() => remove(u)}
+                    />
+                  </div>
+                </div>
 
-              <div className="hakimi-inset hakimi-code-row">
-                <code className="hakimi-code">{u.uuid}</code>
-                <IconButton
-                  icon={CopyRegular}
-                  label="复制 UUID"
-                  onClick={() => copy(u.uuid)}
-                />
-              </div>
-            </Card>
-          ))}
+                <div className="hakimi-inset hakimi-code-row">
+                  <code className="hakimi-code">{u.uuid}</code>
+                  <IconButton
+                    icon={CopyRegular}
+                    label="复制 UUID"
+                    onClick={() => copy(u.uuid)}
+                  />
+                </div>
+              </Card>
+            )
+          })}
         </div>
       )}
 

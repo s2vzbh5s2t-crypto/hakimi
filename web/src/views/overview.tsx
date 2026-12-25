@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useState } from "react"
-import { Badge, Button, Card } from "@fluentui/react-components"
+import { Badge, Button, Card, ProgressBar } from "@fluentui/react-components"
 import {
   ArrowClockwiseRegular,
+  ArrowRightRegular,
   ArrowUpRightRegular,
   CopyRegular,
-  DashboardRegular,
   KeyRegular,
-  PeopleRegular,
   PulseRegular,
   RssRegular,
   ServerRegular,
   SettingsRegular,
   ShieldRegular,
+  SparkleRegular,
 } from "@fluentui/react-icons"
 import { toast } from "@/components/toast"
 import {
@@ -21,8 +21,13 @@ import {
   type Subscription,
   type User,
 } from "@/lib/api"
-import { protoBadge, protoColor } from "@/lib/proto-style"
-import { PageHeader, SectionTitle } from "@/components/page-header"
+import {
+  protoBadge,
+  protoColor,
+  protoGradient,
+  protoShort,
+} from "@/lib/proto-style"
+import { SectionTitle } from "@/components/page-header"
 import { IconButton } from "@/components/icon-button"
 
 type TabId = "overview" | "servers" | "users" | "subs" | "settings"
@@ -64,7 +69,6 @@ export function OverviewView({
   }
 
   useEffect(() => {
-    // 规则不允许 effect 直接同步调用含 setState 的函数，推迟到微任务
     void Promise.resolve().then(load)
   }, [])
 
@@ -92,123 +96,113 @@ export function OverviewView({
 
   return (
     <>
-      <PageHeader
-        icon={DashboardRegular}
-        title="总览"
-        description="Hakimi 节点调度面板 · Cloudflare Workers + D1"
-        actions={
-          <>
+      {/* Microsoft Store 风格 Spotlight Hero 焦点横幅 */}
+      <section className="store-hero" aria-label="中枢概览">
+        <div className="store-hero__content">
+          <span className="store-hero__eyebrow">
+            <SparkleRegular fontSize={14} />
+            Hakimi 节点中枢 · Cloudflare Workers + D1
+          </span>
+          <h1 className="store-hero__title">统一调度节点与多端订阅</h1>
+          <p className="store-hero__desc">
+            {loading
+              ? "正在同步最新节点、凭据与订阅数据…"
+              : `当前已托管 ${servers.length} 个节点、${enabledUsers} 份启用凭据与 ${subs.length} 条订阅链接${
+                  topProtocol ? `，主力协议为 ${topProtocol[0].toUpperCase()}` : ""
+                }。`}
+          </p>
+          <div className="store-hero__actions">
             <Button
-              appearance="outline"
+              appearance="primary"
+              className="store-hero__btn-primary"
+              icon={<ServerRegular />}
+              onClick={() => onNavigate("servers")}
+            >
+              管理节点
+            </Button>
+            <Button
+              appearance="subtle"
+              className="store-hero__btn-ghost"
+              icon={<RssRegular />}
+              onClick={() => onNavigate("subs")}
+            >
+              订阅分发
+            </Button>
+            <Button
+              appearance="subtle"
+              className="store-hero__btn-ghost"
               icon={<ArrowClockwiseRegular />}
               disabled={loading}
               onClick={() => void load()}
             >
               刷新
             </Button>
-            <Button
-              appearance="primary"
-              icon={<ServerRegular />}
-              onClick={() => onNavigate("servers")}
-            >
-              管理节点
-            </Button>
-          </>
-        }
-      />
+          </div>
+        </div>
 
-      {/* 关键指标 */}
-      <div className="hakimi-kpi-grid">
-        <button
-          type="button"
-          className="hakimi-kpi"
-          onClick={() => onNavigate("servers")}
-        >
-          <span className="hakimi-kpi__head">
-            <span className="hakimi-kpi__label">
-              <ServerRegular />
-              节点
+        <div className="store-hero__stats">
+          <button
+            type="button"
+            className="store-hero__stat"
+            onClick={() => onNavigate("servers")}
+          >
+            <span className="store-hero__stat-label">在线节点</span>
+            <span className="store-hero__stat-value">
+              {loading ? "–" : servers.length}
             </span>
-            <ArrowUpRightRegular className="hakimi-kpi__arrow" />
-          </span>
-          <span className="hakimi-kpi__value">
-            {loading ? "–" : servers.length}
-          </span>
-          <span className="hakimi-kpi__hint">
-            {loading ? "正在加载" : `${protoStats.length} 种协议`}
-          </span>
-        </button>
+            <span className="store-hero__stat-sub">
+              {loading ? "同步中" : `${protoStats.length} 种协议`}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          className="hakimi-kpi"
-          onClick={() => onNavigate("users")}
-        >
-          <span className="hakimi-kpi__head">
-            <span className="hakimi-kpi__label">
-              <PeopleRegular />
-              启用凭据
+          <button
+            type="button"
+            className="store-hero__stat"
+            onClick={() => onNavigate("users")}
+          >
+            <span className="store-hero__stat-label">启用凭据</span>
+            <span className="store-hero__stat-value">
+              {loading ? "–" : enabledUsers}
             </span>
-            <ArrowUpRightRegular className="hakimi-kpi__arrow" />
-          </span>
-          <span className="hakimi-kpi__value">
-            {loading ? "–" : enabledUsers}
-            {!loading && (
-              <span className="hakimi-kpi__unit">/ {users.length}</span>
-            )}
-          </span>
-          <span className="hakimi-kpi__hint">
-            {loading ? "正在加载" : `共 ${users.length} 份凭据`}
-          </span>
-        </button>
+            <span className="store-hero__stat-sub">
+              {loading ? "同步中" : `共 ${users.length} 份`}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          className="hakimi-kpi"
-          onClick={() => onNavigate("subs")}
-        >
-          <span className="hakimi-kpi__head">
-            <span className="hakimi-kpi__label">
-              <RssRegular />
-              订阅
+          <button
+            type="button"
+            className="store-hero__stat"
+            onClick={() => onNavigate("subs")}
+          >
+            <span className="store-hero__stat-label">订阅链接</span>
+            <span className="store-hero__stat-value">
+              {loading ? "–" : subs.length}
             </span>
-            <ArrowUpRightRegular className="hakimi-kpi__arrow" />
-          </span>
-          <span className="hakimi-kpi__value">
-            {loading ? "–" : subs.length}
-          </span>
-          <span className="hakimi-kpi__hint">Clash / sing-box / URI</span>
-        </button>
+            <span className="store-hero__stat-sub">Clash / sing-box</span>
+          </button>
 
-        <button
-          type="button"
-          className="hakimi-kpi"
-          onClick={() => onNavigate("servers")}
-        >
-          <span className="hakimi-kpi__head">
-            <span className="hakimi-kpi__label">
-              <KeyRegular />
-              协议种类
+          <button
+            type="button"
+            className="store-hero__stat"
+            onClick={() => onNavigate("servers")}
+          >
+            <span className="store-hero__stat-label">主力协议</span>
+            <span className="store-hero__stat-value">
+              {loading
+                ? "–"
+                : topProtocol
+                  ? `${Math.round((topProtocol[1] / servers.length) * 100)}%`
+                  : "0%"}
             </span>
-            <ArrowUpRightRegular className="hakimi-kpi__arrow" />
-          </span>
-          <span className="hakimi-kpi__value">
-            {loading ? "–" : protoStats.length}
-          </span>
-          <span className="hakimi-kpi__hint">
-            {loading
-              ? "正在加载"
-              : topProtocol
-                ? `${topProtocol[0]} 占比 ${Math.round(
-                    (topProtocol[1] / servers.length) * 100
-                  )}%`
-                : "暂无节点数据"}
-          </span>
-        </button>
-      </div>
+            <span className="store-hero__stat-sub">
+              {loading ? "同步中" : (topProtocol?.[0] ?? "暂无节点")}
+            </span>
+          </button>
+        </div>
+      </section>
 
       <div className="hakimi-grid">
-        {/* 节点一览 */}
+        {/* 节点一览 — Microsoft Store 应用货架式瓷贴 */}
         <Card className="hakimi-span-8 hakimi-tile">
           <SectionTitle
             icon={PulseRegular}
@@ -216,12 +210,12 @@ export function OverviewView({
             action={
               <Button
                 appearance="subtle"
-                className="hakimi-btn-link"
                 size="small"
-                icon={<ArrowUpRightRegular />}
+                icon={<ArrowRightRegular />}
+                iconPosition="after"
                 onClick={() => onNavigate("servers")}
               >
-                管理全部
+                查看全部
               </Button>
             }
           />
@@ -230,30 +224,35 @@ export function OverviewView({
             <div className="hakimi-empty">正在加载节点…</div>
           ) : servers.length === 0 ? (
             <div className="hakimi-empty">
-              暂无节点，点击右上角「管理节点」新建
+              暂无节点，点击上方「管理节点」新建
             </div>
           ) : (
-            <div className="hakimi-node-grid">
+            <div className="store-shelf-grid">
               {servers.slice(0, 6).map((s) => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => onNavigate("servers")}
-                  className="hakimi-node-card"
+                  className="store-mini-tile"
                 >
-                  <div className="hakimi-node-card__top">
-                    <span className="hakimi-id">#{s.id}</span>
-                    <Badge appearance="tint" color={protoBadge(s.type)}>
-                      {s.type}
-                    </Badge>
-                  </div>
-                  <div className="hakimi-node-card__name">{s.name}</div>
-                  <div
-                    className="hakimi-node-card__host hakimi-muted hakimi-mono"
-                    title={`${s.host}:${s.port}`}
+                  <span
+                    className="store-squircle store-squircle--sm"
+                    style={{ background: protoGradient(s.type) }}
                   >
-                    {s.host}:{s.port}
+                    {protoShort(s.type)}
+                  </span>
+                  <div className="store-mini-tile__body">
+                    <span className="store-mini-tile__name">{s.name}</span>
+                    <span
+                      className="store-mini-tile__host hakimi-mono"
+                      title={`${s.host}:${s.port}`}
+                    >
+                      {s.host}:{s.port}
+                    </span>
                   </div>
+                  <Badge appearance="tint" color={protoBadge(s.type)}>
+                    {s.type}
+                  </Badge>
                 </button>
               ))}
             </div>
@@ -267,7 +266,7 @@ export function OverviewView({
             title="协议分布"
             action={
               <span className="hakimi-muted hakimi-mono">
-                {servers.length} 个节点
+                {servers.length} 个
               </span>
             }
           />
@@ -301,17 +300,14 @@ export function OverviewView({
                         style={{ backgroundColor: protoColor(type) }}
                       />
                       <span className="hakimi-proto-name">{type}</span>
-                      <span className="hakimi-proto-meter" aria-hidden="true">
-                        <span
-                          className="hakimi-proto-meter__fill"
-                          style={{
-                            width: `${pct}%`,
-                            backgroundColor: protoColor(type),
-                          }}
+                      <div style={{ flex: 1, minWidth: 32 }}>
+                        <ProgressBar
+                          value={count / servers.length}
+                          thickness="medium"
                         />
-                      </span>
+                      </div>
                       <span className="hakimi-proto-count hakimi-mono">
-                        {count} 个 · {pct}%
+                        {count} · {pct}%
                       </span>
                     </div>
                   )
@@ -331,9 +327,9 @@ export function OverviewView({
             action={
               <Button
                 appearance="subtle"
-                className="hakimi-btn-link"
                 size="small"
                 icon={<ArrowUpRightRegular />}
+                iconPosition="after"
                 onClick={() => onNavigate("subs")}
               >
                 全部订阅
@@ -347,7 +343,7 @@ export function OverviewView({
             <div className="hakimi-empty hakimi-empty--row">
               <span>还没有订阅，创建后即可一键复制链接导入客户端</span>
               <Button
-                appearance="outline"
+                appearance="primary"
                 size="small"
                 onClick={() => onNavigate("subs")}
               >
@@ -393,7 +389,6 @@ export function OverviewView({
             action={
               <Button
                 appearance="subtle"
-                className="hakimi-btn-link"
                 size="small"
                 icon={<SettingsRegular />}
                 onClick={() => onNavigate("settings")}
@@ -427,7 +422,6 @@ export function OverviewView({
           action={
             <Button
               appearance="subtle"
-              className="hakimi-btn-link"
               size="small"
               icon={<SettingsRegular />}
               onClick={() => onNavigate("settings")}
@@ -465,9 +459,6 @@ export function OverviewView({
             </span>
           </div>
         </div>
-        <p className="hakimi-muted" style={{ margin: 0 }}>
-          节点后端使用此 ApiKey 拉取配置并上报流量，轮询节奏可在设置页调整。
-        </p>
       </Card>
     </>
   )

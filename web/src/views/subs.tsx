@@ -151,7 +151,7 @@ function SubDialog({
   )
 }
 
-export function SubsView() {
+export function SubsView({ query = "" }: { query?: string }) {
   const [subs, setSubs] = useState<Subscription[]>([])
   const [users, setUsers] = useState<User[]>([])
   const [editing, setEditing] = useState<Subscription | null>(null)
@@ -174,7 +174,6 @@ export function SubsView() {
     }
   }
   useEffect(() => {
-    // 规则不允许 effect 直接同步调用含 setState 的函数，推迟到微任务
     void Promise.resolve().then(load)
   }, [])
 
@@ -204,6 +203,21 @@ export function SubsView() {
   }
 
   const userMap = useMemo(() => new Map(users.map((u) => [u.id, u])), [users])
+
+  const visibleSubs = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return subs
+    return subs.filter((s) => {
+      const owner = userMap.get(s.user_id)
+      return (
+        s.name.toLowerCase().includes(q) ||
+        String(s.id).includes(q) ||
+        (owner?.email ?? "").toLowerCase().includes(q) ||
+        (s.filter_json?.types ?? []).some((t) => t.toLowerCase().includes(q)) ||
+        (s.filter_json?.keywords ?? []).some((k) => k.toLowerCase().includes(q))
+      )
+    })
+  }, [subs, query, userMap])
 
   return (
     <>
@@ -238,27 +252,41 @@ export function SubsView() {
         </div>
       </Card>
 
-      {subs.length === 0 ? (
+      {visibleSubs.length === 0 ? (
         <Card className="hakimi-empty-tile">
           <RssRegular />
-          <span>暂无订阅</span>
+          <span>{subs.length === 0 ? "暂无订阅" : "没有匹配的订阅"}</span>
         </Card>
       ) : (
         <div className="hakimi-cards">
-          {subs.map((s) => {
+          {visibleSubs.map((s) => {
             const owner = userMap.get(s.user_id)
             const types = s.filter_json?.types ?? []
             const keywords = s.filter_json?.keywords ?? []
             const url = subUrl(s.token)
 
             return (
-              <Card key={s.id} className="hakimi-tile">
+              <Card key={s.id} className="store-app-card">
                 <div className="hakimi-card__top">
-                  <div className="hakimi-inline">
-                    <span className="hakimi-id">#{s.id}</span>
-                    <Badge appearance="tint" color="informative">
-                      凭据 #{s.user_id} {owner ? `· ${owner.email}` : ""}
-                    </Badge>
+                  <div className="store-card-head">
+                    <span
+                      className="store-squircle"
+                      style={{
+                        background:
+                          "linear-gradient(135deg, #0078d4 0%, #50e6ff 100%)",
+                      }}
+                    >
+                      <RssRegular fontSize={20} />
+                    </span>
+                    <div className="store-card-head__text">
+                      <h3 className="hakimi-card__title">{s.name}</h3>
+                      <div className="hakimi-inline">
+                        <span className="hakimi-id">#{s.id}</span>
+                        <Badge appearance="tint" color="informative">
+                          凭据 #{s.user_id} {owner ? `· ${owner.email}` : ""}
+                        </Badge>
+                      </div>
+                    </div>
                   </div>
                   <div className="hakimi-inline">
                     <IconButton
@@ -283,36 +311,25 @@ export function SubsView() {
                   </div>
                 </div>
 
-                <div className="hakimi-card__body">
-                  <h3 className="hakimi-card__title">{s.name}</h3>
-                  {(types.length > 0 || keywords.length > 0) && (
-                    <div className="hakimi-tags">
-                      {types.map((t) => (
-                        <Badge
-                          key={`t-${t}`}
-                          appearance="outline"
-                          color="brand"
-                        >
-                          {t}
-                        </Badge>
-                      ))}
-                      {keywords.map((k) => (
-                        <Badge
-                          key={`k-${k}`}
-                          appearance="outline"
-                          color="subtle"
-                        >
-                          {k}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                {(types.length > 0 || keywords.length > 0) && (
+                  <div className="hakimi-tags">
+                    {types.map((t) => (
+                      <Badge key={`t-${t}`} appearance="outline" color="brand">
+                        {t}
+                      </Badge>
+                    ))}
+                    {keywords.map((k) => (
+                      <Badge key={`k-${k}`} appearance="outline" color="subtle">
+                        {k}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
 
                 <div className="hakimi-inset hakimi-code-row">
                   <code className="hakimi-code hakimi-muted">{url}</code>
                   <Button
-                    appearance="outline"
+                    appearance="primary"
                     size="small"
                     icon={<CopyRegular />}
                     onClick={() => copy(url)}

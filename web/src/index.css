@@ -1,32 +1,58 @@
 /*
- * Hakimi — Fluent UI + Microsoft.com 风格
- * 参考 microsoft.com：白底、16px 圆角卡片、柔和阴影、Segoe UI Variable、
- * 蓝色主按钮 (#0078d4 / #0067b8) 与充足留白。
+ * Hakimi — Fluent UI 2 · Microsoft Store (Windows 11) Style
+ * Mica layered canvas, slim left navigation rail with active indicator pill,
+ * integrated top bar with rounded SearchBox, elevated Store cards & hero banner,
+ * powered by @fluentui/react-components design tokens (Light & Dark).
  */
 
 :root {
-  --hakimi-bg: #ffffff;
-  --hakimi-surface: #ffffff;
-  --hakimi-surface-2: #f5f5f5;
-  --hakimi-surface-3: #f0f0f0;
-  --hakimi-border: #e6e6e6;
-  --hakimi-border-strong: #d2d2d2;
-  --hakimi-text: #1b1b1b;
-  --hakimi-text-2: #4b4b4b;
-  --hakimi-text-3: #6b6b6b;
-  --hakimi-brand: #0078d4;
-  --hakimi-brand-hover: #0067b8;
-  --hakimi-brand-soft: #eff6fc;
-  --hakimi-brand-border: #c7e0f4;
-  --hakimi-danger: #d13438;
-  --hakimi-danger-hover: #a4262c;
-  --hakimi-success: #107c10;
-  --hakimi-radius: 12px;
-  --hakimi-radius-sm: 8px;
-  --hakimi-radius-lg: 16px;
-  --hakimi-header-h: 4rem;
-  --hakimi-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  --hakimi-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.1);
+  --store-rail-w: 4.75rem;
+  --store-topbar-h: 3.75rem;
+  --store-radius-sm: 6px;
+  --store-radius-md: 8px;
+  --store-radius-lg: 12px;
+  --store-radius-xl: 16px;
+  --store-canvas: #f3f3f3;
+  --store-mica-1: rgba(0, 120, 212, 0.085);
+  --store-mica-2: rgba(116, 77, 169, 0.065);
+  --store-mica-3: rgba(3, 131, 135, 0.055);
+  --store-topbar-bg: rgba(243, 243, 243, 0.72);
+  --store-glass: rgba(255, 255, 255, 0.78);
+  --store-glass-border: rgba(0, 0, 0, 0.06);
+  --store-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --store-card-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.05), 0 12px 28px rgba(0, 0, 0, 0.09);
+  --store-accent: #0067c0;
+  --store-accent-pill: #0067c0;
+  --store-danger: #c42b1c;
+  --store-danger-hover: #a22015;
+  --store-hero-bg:
+    radial-gradient(640px 320px at 88% 18%, rgba(76, 194, 255, 0.38), transparent 65%),
+    radial-gradient(520px 300px at 14% 92%, rgba(135, 100, 184, 0.28), transparent 62%),
+    linear-gradient(135deg, #004c97 0%, #0067c0 48%, #0078d4 100%);
+  --store-hero-panel: rgba(255, 255, 255, 0.14);
+  --store-hero-panel-border: rgba(255, 255, 255, 0.22);
+}
+
+:root[data-theme="dark"] {
+  --store-canvas: #202020;
+  --store-mica-1: rgba(76, 194, 255, 0.085);
+  --store-mica-2: rgba(167, 139, 250, 0.075);
+  --store-mica-3: rgba(45, 212, 191, 0.05);
+  --store-topbar-bg: rgba(32, 32, 32, 0.72);
+  --store-glass: rgba(44, 44, 44, 0.74);
+  --store-glass-border: rgba(255, 255, 255, 0.085);
+  --store-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  --store-card-shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.44);
+  --store-accent: #60cdff;
+  --store-accent-pill: #60cdff;
+  --store-danger: #ff6b6b;
+  --store-danger-hover: #ff5252;
+  --store-hero-bg:
+    radial-gradient(640px 320px at 88% 18%, rgba(76, 194, 255, 0.28), transparent 65%),
+    radial-gradient(520px 300px at 14% 92%, rgba(135, 100, 184, 0.26), transparent 62%),
+    linear-gradient(135deg, #102a43 0%, #0d3b66 52%, #184e77 100%);
+  --store-hero-panel: rgba(15, 23, 42, 0.32);
+  --store-hero-panel-border: rgba(255, 255, 255, 0.14);
 }
 
 *,
@@ -54,174 +80,310 @@ body {
     "Microsoft YaHei UI",
     "Microsoft YaHei",
     sans-serif;
-  background: var(--hakimi-bg);
-  color: var(--hakimi-text);
+  background-color: var(--store-canvas);
+  background-image:
+    radial-gradient(960px 620px at 8% -4%, var(--store-mica-1), transparent 62%),
+    radial-gradient(820px 580px at 94% 6%, var(--store-mica-2), transparent 58%),
+    radial-gradient(760px 540px at 62% 100%, var(--store-mica-3), transparent 60%);
+  background-attachment: fixed;
+  color: var(--colorNeutralForeground1, #1b1b1b);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ---------- App Shell ---------- */
+/* ---------- Microsoft Store App Shell ---------- */
 
-.hakimi-shell-header {
+.store-shell {
+  display: grid;
+  grid-template-columns: var(--store-rail-w) minmax(0, 1fr);
+  min-block-size: 100vh;
+}
+
+/* Left slim icon rail (Windows 11 Microsoft Store) */
+.store-rail {
   position: sticky;
-  z-index: 100;
   inset-block-start: 0;
+  z-index: 110;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  block-size: var(--hakimi-header-h);
-  padding-inline: clamp(1rem, 4vw, 3rem);
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: saturate(180%) blur(16px);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
-  border-block-end: 1px solid rgba(0, 0, 0, 0.07);
-}
-
-.hakimi-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.375rem 0.5rem;
-  border: 0;
+  gap: 0.375rem;
+  block-size: 100vh;
+  padding: 0.75rem 0.375rem 0.875rem;
   background: transparent;
-  color: var(--hakimi-text);
-  font: inherit;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background 0.15s ease;
 }
 
-.hakimi-brand:hover {
-  background: var(--hakimi-surface-2);
-}
-
-.hakimi-brand__mark {
+.store-rail__brand {
   display: grid;
   place-items: center;
-  inline-size: 2rem;
-  block-size: 2rem;
-  flex-shrink: 0;
-  background: linear-gradient(135deg, #0078d4 0%, #50a8e8 100%);
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  margin-block-end: 0.625rem;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0078d4 0%, #3ca6f4 100%);
   color: #ffffff;
-  border-radius: var(--hakimi-radius-sm);
-  box-shadow: 0 2px 6px rgba(0, 120, 212, 0.28);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 120, 212, 0.3);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
-.hakimi-brand__mark svg {
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
+.store-rail__brand:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 6px 16px rgba(0, 120, 212, 0.38);
 }
 
-.hakimi-nav {
+.store-rail__brand svg {
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+}
+
+.store-rail__nav {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 0.25rem;
-  min-inline-size: 0;
-  margin-inline-start: 1.25rem;
+  inline-size: 100%;
+  flex: 1;
 }
 
-.hakimi-nav-link {
-  display: inline-flex;
+.store-rail__footer {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  border: 0;
+  gap: 0.25rem;
+  inline-size: 100%;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--store-glass-border);
+}
+
+.store-rail-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: 0.45rem 0.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--store-radius-md);
   background: transparent;
-  color: var(--hakimi-text-2);
+  color: var(--colorNeutralForeground2);
   font: inherit;
-  font-size: 0.875rem;
-  white-space: nowrap;
-  border-radius: var(--hakimi-radius-sm);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    color 0.15s ease;
+    background 0.14s ease,
+    color 0.14s ease,
+    border-color 0.14s ease;
 }
 
-.hakimi-nav-link:hover {
-  background: var(--hakimi-surface-2);
-  color: var(--hakimi-text);
+.store-rail-btn svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  flex-shrink: 0;
 }
 
-.hakimi-nav-link.is-active {
-  background: var(--hakimi-brand-soft);
-  color: var(--hakimi-brand-hover);
+.store-rail-btn:hover {
+  background: var(--store-glass);
+  color: var(--colorNeutralForeground1);
+}
+
+.store-rail-btn.is-active {
+  background: var(--colorNeutralBackground1);
+  border-color: var(--store-glass-border);
+  color: var(--store-accent);
   font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
-.hakimi-header-actions {
+/* Signature Windows 11 vertical accent pill */
+.store-rail-btn.is-active::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 2px;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  inline-size: 3px;
+  block-size: 1.125rem;
+  border-radius: 999px;
+  background: var(--store-accent-pill);
+}
+
+.store-rail-btn:focus-visible {
+  outline: 2px solid var(--store-accent);
+  outline-offset: -2px;
+}
+
+/* Main column */
+.store-main-col {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 100vh;
+}
+
+/* Sleek integrated top bar */
+.store-topbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 28rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  block-size: var(--store-topbar-h);
+  padding-inline: clamp(1rem, 2.5vw, 2rem);
+  background: var(--store-topbar-bg);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+}
+
+.store-topbar__left {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  margin-inline-start: auto;
+  gap: 0.625rem;
+  min-inline-size: 0;
 }
 
-.hakimi-menu-btn {
+.store-topbar__title {
+  font-family:
+    "Segoe UI Variable Display",
+    "Segoe UI Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--colorNeutralForeground1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.store-topbar__crumb {
+  color: var(--colorNeutralForeground3);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.store-topbar__search {
+  display: flex;
+  justify-content: center;
+  min-inline-size: 0;
+}
+
+.store-searchbox {
+  inline-size: 100%;
+  background: var(--colorNeutralBackground1) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.store-topbar__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+}
+
+.store-menu-btn {
   display: none;
 }
 
-.hakimi-drawer-backdrop {
+/* Mobile drawer */
+.store-drawer-backdrop {
   position: fixed;
   z-index: 200;
   inset: 0;
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(2px);
+  background: rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(4px);
 }
 
-.hakimi-drawer {
+.store-drawer {
   position: fixed;
   z-index: 210;
-  inset-block: var(--hakimi-header-h) 0;
+  inset-block: 0;
   inset-inline-start: 0;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  inline-size: 17rem;
-  max-inline-size: 85vw;
-  padding: 1rem;
-  background: var(--hakimi-surface);
-  border-inline-end: 1px solid var(--hakimi-border);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  inline-size: 16.5rem;
+  max-inline-size: 82vw;
+  padding: 1rem 0.75rem;
+  background: var(--colorNeutralBackground1);
+  border-inline-end: 1px solid var(--store-glass-border);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
   transform: translateX(-100%);
-  transition: transform 0.18s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.hakimi-drawer.is-open {
+.store-drawer.is-open {
   transform: translateX(0);
 }
 
-.hakimi-drawer .hakimi-nav-link {
-  justify-content: flex-start;
-  inline-size: 100%;
-  padding: 0.625rem 0.75rem;
+.store-drawer__head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.25rem 0.5rem 0.875rem;
+  margin-block-end: 0.375rem;
+  border-block-end: 1px solid var(--store-glass-border);
+  font-weight: 600;
+  font-size: 1rem;
 }
 
-.hakimi-drawer__footer {
+.store-drawer .store-rail-btn {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+.store-drawer__footer {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.375rem;
   margin-block-start: auto;
-  padding: 0.75rem 0.75rem 0;
-  border-block-start: 1px solid var(--hakimi-border);
-  color: var(--hakimi-text-3);
-  font-size: 0.75rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--store-glass-border);
 }
 
+/* Main content surface */
 .hakimi-content {
-  min-block-size: calc(100vh - var(--hakimi-header-h));
-  padding: 1.5rem clamp(1rem, 4vw, 3rem) 0.75rem;
+  flex: 1;
+  padding: 0.75rem clamp(1rem, 2.5vw, 2rem) 2.5rem;
 }
 
 .hakimi-viewport {
   display: flex;
   flex-direction: column;
-  gap: 1.125rem;
-  max-inline-size: 78rem;
+  gap: 1.25rem;
+  max-inline-size: 82rem;
   margin-inline: auto;
+  animation: store-page-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes store-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .hakimi-center-screen {
@@ -231,36 +393,44 @@ body {
   justify-content: center;
   gap: 1rem;
   min-block-size: 100vh;
-  background: var(--hakimi-bg);
-  color: var(--hakimi-text);
+  color: var(--colorNeutralForeground1);
 }
 
-@media (max-width: 65.98rem) {
-  .hakimi-nav {
+@media (max-width: 62rem) {
+  .store-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .store-rail {
     display: none;
   }
 
-  .hakimi-menu-btn {
+  .store-menu-btn {
     display: inline-flex;
   }
 
-  .hakimi-content {
-    padding: 1.25rem 1rem 2rem;
+  .store-topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-inline: 0.75rem;
   }
 
-  .hakimi-viewport {
-    gap: 1.25rem;
+  .store-topbar__crumb {
+    display: none;
+  }
+
+  .hakimi-content {
+    padding: 0.75rem 1rem 2rem;
   }
 }
 
-@media (min-width: 66rem) {
-  .hakimi-drawer,
-  .hakimi-drawer-backdrop {
+@media (min-width: 62.02rem) {
+  .store-drawer,
+  .store-drawer-backdrop {
     display: none;
   }
 }
 
-/* ---------- Auth ---------- */
+/* ---------- Auth (Microsoft Store Sign-in Card) ---------- */
 
 .hakimi-auth {
   display: flex;
@@ -268,23 +438,16 @@ body {
   justify-content: center;
   min-block-size: 100vh;
   padding: 1.5rem;
-  background:
-    radial-gradient(
-      900px 500px at 50% -10%,
-      #e8f3fc 0%,
-      rgba(232, 243, 252, 0) 65%
-    ),
-    #ffffff;
 }
 
 .fui-Card.hakimi-auth__tile {
   inline-size: 100%;
-  max-inline-size: 25rem;
-  padding: 2.5rem;
-  background: var(--hakimi-surface);
-  border: 1px solid var(--hakimi-border);
-  border-radius: 24px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+  max-inline-size: 26rem;
+  padding: 2.25rem 2.25rem 2rem;
+  background: var(--colorNeutralBackground1);
+  border: 1px solid var(--store-glass-border);
+  border-radius: var(--store-radius-xl);
+  box-shadow: var(--store-card-shadow-hover);
 }
 
 .hakimi-auth__brand {
@@ -300,10 +463,10 @@ body {
   inline-size: 3.25rem;
   block-size: 3.25rem;
   flex-shrink: 0;
-  background: linear-gradient(135deg, #0078d4 0%, #50a8e8 100%);
+  background: linear-gradient(135deg, #0078d4 0%, #3ca6f4 100%);
   color: #ffffff;
-  border-radius: var(--hakimi-radius);
-  box-shadow: 0 4px 12px rgba(0, 120, 212, 0.28);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0, 120, 212, 0.34);
 }
 
 .hakimi-auth__logo svg {
@@ -313,55 +476,70 @@ body {
 
 .hakimi-auth__title {
   margin: 0;
-  font-size: 2rem;
-  font-weight: 500;
+  font-family:
+    "Segoe UI Variable Display",
+    "Segoe UI Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-size: 1.75rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.15;
+  color: var(--colorNeutralForeground1);
 }
 
 .hakimi-auth__subtitle {
   margin: 0.25rem 0 0;
-  color: var(--hakimi-text-2);
-  font-size: 0.9375rem;
+  color: var(--colorNeutralForeground2);
+  font-size: 0.875rem;
 }
 
 .hakimi-auth__form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.125rem;
 }
 
 .hakimi-auth__form .fui-Button {
   inline-size: 100%;
 }
 
-/* ---------- 通用排版 ---------- */
+.hakimi-auth__top-actions {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+}
+
+/* ---------- Page Header & Typography ---------- */
 
 .hakimi-page-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1.25rem;
+  gap: 1rem;
+  padding-block: 0.25rem;
 }
 
 .hakimi-page-header__main {
   display: flex;
   align-items: center;
-  gap: 1.125rem;
+  gap: 0.875rem;
   min-inline-size: 0;
 }
 
 .hakimi-page-header__icon {
   display: grid;
   place-items: center;
-  inline-size: 3rem;
-  block-size: 3rem;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
   flex-shrink: 0;
-  background: linear-gradient(135deg, #eff6fc 0%, #dceefb 100%);
-  border: 1px solid #d6e9f8;
-  color: var(--hakimi-brand);
-  border-radius: var(--hakimi-radius);
+  background: var(--colorNeutralBackground1);
+  border: 1px solid var(--store-glass-border);
+  color: var(--store-accent);
+  border-radius: 10px;
+  box-shadow: var(--store-card-shadow);
 }
 
 .hakimi-page-header__icon svg {
@@ -371,19 +549,25 @@ body {
 
 .hakimi-page-title {
   margin: 0;
-  font-size: 2.25rem;
-  font-weight: 500;
+  font-family:
+    "Segoe UI Variable Display",
+    "Segoe UI Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-size: 1.75rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.15;
-  color: var(--hakimi-text);
+  line-height: 1.2;
+  color: var(--colorNeutralForeground1);
 }
 
 .hakimi-page-desc {
   max-inline-size: 52rem;
-  margin: 0.375rem 0 0;
-  color: var(--hakimi-text-2);
-  font-size: 0.9375rem;
-  line-height: 1.5;
+  margin: 0.2rem 0 0;
+  color: var(--colorNeutralForeground2);
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
 
 .hakimi-page-header__actions {
@@ -404,19 +588,19 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--hakimi-text);
-  font-size: 1.125rem;
+  color: var(--colorNeutralForeground1);
+  font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 .hakimi-section-title svg {
   flex-shrink: 0;
-  color: var(--hakimi-brand);
+  color: var(--store-accent);
 }
 
 .hakimi-muted {
-  color: var(--hakimi-text-2);
+  color: var(--colorNeutralForeground2);
   font-size: 0.8125rem;
   line-height: 1.45;
 }
@@ -428,7 +612,7 @@ body {
 
 .hakimi-code {
   overflow-wrap: anywhere;
-  color: var(--hakimi-text);
+  color: var(--colorNeutralForeground1);
   font-family: "Cascadia Code", Consolas, "Courier New", monospace;
   font-size: 0.75rem;
   line-height: 1.5;
@@ -437,88 +621,215 @@ body {
 .hakimi-code-pill {
   display: inline-block;
   padding: 0.3rem 0.625rem;
-  background: var(--hakimi-surface-2);
-  border: 1px solid var(--hakimi-border);
-  color: var(--hakimi-text);
+  background: var(--colorNeutralBackground3);
+  border: 1px solid var(--store-glass-border);
+  color: var(--colorNeutralForeground1);
   font-family: "Cascadia Code", Consolas, "Courier New", monospace;
   font-size: 0.75rem;
-  border-radius: var(--hakimi-radius-sm);
+  border-radius: var(--store-radius-sm);
 }
 
 .hakimi-id {
-  padding: 0.125rem 0.4rem;
-  background: var(--hakimi-surface-2);
-  border: 1px solid var(--hakimi-border);
-  color: var(--hakimi-text-2);
+  padding: 0.125rem 0.425rem;
+  background: var(--colorNeutralBackground3);
+  border: 1px solid var(--store-glass-border);
+  color: var(--colorNeutralForeground2);
   font-family: "Cascadia Code", Consolas, "Courier New", monospace;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
-  border-radius: 6px;
+  border-radius: var(--store-radius-sm);
 }
 
 .hakimi-inline {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
-@media (max-width: 42rem) {
-  .hakimi-page-title {
-    font-size: 1.75rem;
-  }
-
-  .hakimi-page-header__icon {
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
-  }
-
-  .hakimi-page-desc {
-    font-size: 0.875rem;
-  }
-}
-
-/* ---------- 按钮补充 ---------- */
+/* ---------- Buttons ---------- */
 
 .fui-Button {
   font-weight: 600;
 }
 
-.fui-Button.hakimi-btn-link {
-  color: var(--hakimi-brand-hover);
-}
-
-.fui-Button.hakimi-btn-link:hover {
-  background: var(--hakimi-brand-soft);
-  color: var(--hakimi-brand-hover);
-}
-
 .fui-Button.hakimi-btn-danger {
-  background: var(--hakimi-danger);
-  border-color: var(--hakimi-danger);
+  background: var(--store-danger);
+  border-color: var(--store-danger);
   color: #ffffff;
 }
 
 .fui-Button.hakimi-btn-danger:hover {
-  background: var(--hakimi-danger-hover);
-  border-color: var(--hakimi-danger-hover);
+  background: var(--store-danger-hover);
+  border-color: var(--store-danger-hover);
   color: #ffffff;
 }
 
 .fui-Button.hakimi-btn-danger-icon {
-  color: var(--hakimi-danger);
+  color: var(--store-danger);
 }
 
 .fui-Button.hakimi-btn-danger-icon:hover {
-  background: #fde7e9;
-  color: var(--hakimi-danger-hover);
+  background: rgba(196, 43, 28, 0.12);
+  color: var(--store-danger-hover);
 }
 
-/* ---------- 栅格 / Card ---------- */
+/* ---------- Hero Spotlight Banner (Microsoft Store Signature) ---------- */
+
+.store-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(17rem, 0.9fr);
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.75rem 2rem;
+  border-radius: var(--store-radius-xl);
+  background: var(--store-hero-bg);
+  color: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 76, 151, 0.24);
+}
+
+.store-hero__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.store-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  inline-size: fit-content;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.store-hero__title {
+  margin: 0;
+  font-family:
+    "Segoe UI Variable Display",
+    "Segoe UI Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.store-hero__desc {
+  margin: 0;
+  max-inline-size: 38rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.store-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-block-start: 0.25rem;
+}
+
+.store-hero__btn-primary.fui-Button {
+  background: #ffffff;
+  color: #005a9e;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.store-hero__btn-primary.fui-Button:hover {
+  background: #f0f6fc;
+  color: #004578;
+}
+
+.store-hero__btn-ghost.fui-Button {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.store-hero__btn-ghost.fui-Button:hover {
+  background: rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+}
+
+.store-hero__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.store-hero__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--store-radius-lg);
+  background: var(--store-hero-panel);
+  border: 1px solid var(--store-hero-panel-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #ffffff;
+  appearance: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.store-hero__stat:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-2px);
+}
+
+.store-hero__stat-label {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.store-hero__stat-value {
+  font-family:
+    "Segoe UI Variable Display",
+    "Segoe UI Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.store-hero__stat-sub {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+@media (max-width: 56rem) {
+  .store-hero {
+    grid-template-columns: 1fr;
+    padding: 1.375rem 1.25rem;
+  }
+}
+
+/* ---------- Grid & Elevated Store Cards ---------- */
 
 .hakimi-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .hakimi-grid > * {
@@ -556,23 +867,71 @@ body {
 
 .fui-Card.hakimi-tile,
 .fui-Card.hakimi-empty-tile {
-  background: var(--hakimi-surface);
-  border: 1px solid var(--hakimi-border);
-  border-radius: var(--hakimi-radius-lg);
-  box-shadow: var(--hakimi-shadow);
+  background: var(--colorNeutralBackground1);
+  border: 1px solid var(--store-glass-border);
+  border-radius: var(--store-radius-lg);
+  box-shadow: var(--store-card-shadow);
 }
 
 .hakimi-tile {
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
-  padding: 0.875rem 1.5rem;
+  padding: 1.125rem 1.25rem;
+}
+
+.fui-Card.store-app-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1rem 1.125rem;
+  background: var(--colorNeutralBackground1);
+  border: 1px solid var(--store-glass-border);
+  border-radius: var(--store-radius-lg);
+  box-shadow: var(--store-card-shadow);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.fui-Card.store-app-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--store-card-shadow-hover);
+  border-color: rgba(0, 120, 212, 0.28);
+}
+
+.store-squircle {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 10px;
+  color: #ffffff;
+  font-family:
+    "Segoe UI Variable Display",
+    "Segoe UI Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+}
+
+.store-squircle--sm {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
 }
 
 .hakimi-inset {
-  background: var(--hakimi-surface-2);
-  border: 1px solid var(--hakimi-border);
-  border-radius: var(--hakimi-radius);
+  background: var(--colorNeutralBackground3);
+  border: 1px solid var(--store-glass-border);
+  border-radius: var(--store-radius-md);
 }
 
 .hakimi-empty {
@@ -582,12 +941,12 @@ body {
   justify-content: center;
   min-block-size: 5.5rem;
   padding: 1rem;
-  background: #fafafa;
-  border: 1px dashed var(--hakimi-border-strong);
-  color: var(--hakimi-text-2);
+  background: var(--colorNeutralBackground3);
+  border: 1px dashed var(--colorNeutralStroke1);
+  color: var(--colorNeutralForeground2);
   font-size: 0.8125rem;
   text-align: center;
-  border-radius: var(--hakimi-radius);
+  border-radius: var(--store-radius-md);
 }
 
 .hakimi-empty--row {
@@ -604,126 +963,80 @@ body {
   justify-content: center;
   gap: 0.75rem;
   padding: 3.5rem 1.5rem;
-  color: var(--hakimi-text-2);
+  color: var(--colorNeutralForeground2);
   font-size: 0.9375rem;
 }
 
 .hakimi-empty-tile svg {
-  color: var(--hakimi-text-3);
+  inline-size: 2rem;
+  block-size: 2rem;
+  color: var(--colorNeutralForeground3);
 }
 
-/* ---------- 总览 ---------- */
+/* ---------- Overview Widgets ---------- */
 
-.hakimi-kpi-grid {
+.store-shelf-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr));
+  gap: 0.75rem;
 }
 
-.hakimi-kpi {
+.store-mini-tile {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.75rem;
   min-inline-size: 0;
-  padding: 1rem 1.5rem;
+  padding: 0.75rem 0.875rem;
   appearance: none;
-  background: var(--hakimi-surface);
-  border: 1px solid var(--hakimi-border);
-  color: var(--hakimi-text);
+  background: var(--colorNeutralBackground2);
+  border: 1px solid var(--store-glass-border);
+  color: var(--colorNeutralForeground1);
   font: inherit;
   text-align: start;
   cursor: pointer;
-  border-radius: var(--hakimi-radius-lg);
-  box-shadow: var(--hakimi-shadow);
+  border-radius: var(--store-radius-md);
   transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease,
-    border-color 0.18s ease;
+    transform 0.14s ease,
+    background 0.14s ease,
+    box-shadow 0.14s ease,
+    border-color 0.14s ease;
 }
 
-.hakimi-kpi:hover {
-  background: var(--hakimi-surface);
-  border-color: var(--hakimi-brand-border);
-  box-shadow: var(--hakimi-shadow-hover);
-  transform: translateY(-2px);
+.store-mini-tile:hover {
+  background: var(--colorNeutralBackground1);
+  border-color: rgba(0, 120, 212, 0.3);
+  box-shadow: var(--store-card-shadow);
+  transform: translateY(-1px);
 }
 
-.hakimi-kpi:focus-visible {
-  outline: 2px solid var(--hakimi-brand);
+.store-mini-tile:focus-visible {
+  outline: 2px solid var(--store-accent);
   outline-offset: 2px;
 }
 
-.hakimi-kpi__head {
+.store-mini-tile__body {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-inline-size: 0;
+  flex: 1;
 }
 
-.hakimi-kpi__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--hakimi-text-2);
-  font-size: 0.9375rem;
+.store-mini-tile__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--colorNeutralForeground1);
 }
 
-.hakimi-kpi__label svg {
-  color: var(--hakimi-brand);
-}
-
-.hakimi-kpi__arrow {
-  flex-shrink: 0;
-  color: #b0b0b0;
-  transition:
-    color 0.18s ease,
-    transform 0.18s ease;
-}
-
-.hakimi-kpi:hover .hakimi-kpi__arrow {
-  color: var(--hakimi-brand);
-  transform: translate(2px, -2px);
-}
-
-.hakimi-kpi__value {
-  font-size: 2.25rem;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-}
-
-.hakimi-kpi__unit {
-  margin-inline-start: 0.375rem;
-  color: var(--hakimi-text-3);
-  font-size: 0.9375rem;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.hakimi-kpi__hint {
-  color: var(--hakimi-text-3);
-  font-size: 0.8125rem;
-}
-
-@media (max-width: 65.98rem) {
-  .hakimi-kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 42rem) {
-  .hakimi-kpi-grid {
-    gap: 0.75rem;
-  }
-
-  .hakimi-kpi {
-    padding: 1rem;
-  }
-
-  .hakimi-kpi__value {
-    font-size: 1.875rem;
-  }
+.store-mini-tile__host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: var(--colorNeutralForeground3);
 }
 
 .hakimi-stats {
@@ -736,77 +1049,42 @@ body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.hakimi-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1rem;
-  appearance: none;
-  background: var(--hakimi-surface-2);
-  border: 1px solid var(--hakimi-border);
-  color: var(--hakimi-text);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  border-radius: var(--hakimi-radius);
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease;
-}
-
-.hakimi-stat:hover {
-  background: var(--hakimi-brand-soft);
-  border-color: var(--hakimi-brand-border);
-}
-
-.hakimi-stat:focus-visible {
-  outline: 2px solid var(--hakimi-brand);
-  outline-offset: 2px;
-}
-
 .hakimi-stat-static {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  padding: 1rem 1.25rem;
-  background: var(--hakimi-surface-2);
-  border: 1px solid var(--hakimi-border);
-  border-radius: var(--hakimi-radius);
+  gap: 0.25rem;
+  padding: 0.875rem 1.125rem;
+  background: var(--colorNeutralBackground3);
+  border: 1px solid var(--store-glass-border);
+  border-radius: var(--store-radius-md);
 }
 
 .hakimi-stat__label {
-  color: var(--hakimi-text-2);
+  color: var(--colorNeutralForeground2);
   font-size: 0.8125rem;
 }
 
 .hakimi-stat__value {
-  font-size: 1.875rem;
-  font-weight: 500;
+  font-family:
+    "Segoe UI Variable Display",
+    "Segoe UI Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-size: 1.75rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
-}
-
-.hakimi-stat__unit {
-  color: var(--hakimi-text-2);
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-
-.hakimi-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block-start: auto;
+  color: var(--colorNeutralForeground1);
 }
 
 .hakimi-proto-bar {
   display: flex;
   inline-size: 100%;
-  block-size: 0.625rem;
+  block-size: 0.5rem;
   overflow: hidden;
-  background: var(--hakimi-surface-3);
-  border: 0;
+  background: var(--colorNeutralBackground3);
   border-radius: 999px;
 }
 
@@ -831,17 +1109,17 @@ body {
   align-items: center;
   gap: 0.625rem;
   min-inline-size: 0;
-  padding: 0.625rem 0.75rem;
-  background: #f7f7f7;
-  border: 1px solid #efefef;
-  border-radius: 10px;
-  font-size: 0.875rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--colorNeutralBackground3);
+  border: 1px solid var(--store-glass-border);
+  border-radius: var(--store-radius-md);
+  font-size: 0.8125rem;
 }
 
 .hakimi-proto-dot {
   flex-shrink: 0;
-  inline-size: 0.625rem;
-  block-size: 0.625rem;
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
   border-radius: 999px;
 }
 
@@ -851,16 +1129,16 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--hakimi-text);
+  color: var(--colorNeutralForeground1);
   font-weight: 600;
 }
 
 .hakimi-proto-meter {
   flex: 1;
   min-inline-size: 2rem;
-  block-size: 0.375rem;
+  block-size: 0.35rem;
   overflow: hidden;
-  background: #e4e4e4;
+  background: var(--colorNeutralBackground4);
   border-radius: 999px;
 }
 
@@ -872,28 +1150,28 @@ body {
 
 .hakimi-proto-count {
   flex-shrink: 0;
-  color: var(--hakimi-text-3);
-  font-size: 0.75rem;
+  color: var(--colorNeutralForeground3);
+  font-size: 0.72rem;
   white-space: nowrap;
 }
 
 .hakimi-param-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
-  gap: 0.75rem;
+  gap: 0.625rem;
 }
 
 .hakimi-kv-card {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.875rem 1rem;
+  gap: 0.2rem;
+  padding: 0.75rem 1rem;
 }
 
 .hakimi-kv-value {
-  color: var(--hakimi-text);
-  font-size: 1.375rem;
-  font-weight: 500;
+  color: var(--colorNeutralForeground1);
+  font-size: 1.25rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
@@ -904,24 +1182,18 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 0.75rem;
-  padding: 0.75rem 0.875rem;
+  padding: 0.7rem 0.875rem;
 }
 
 .hakimi-backend-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 9rem 9rem;
   align-items: end;
-  gap: 1rem;
+  gap: 0.875rem;
 }
 
 .hakimi-backend-row__token {
   min-inline-size: 0;
-}
-
-@media (max-width: 65.98rem) {
-  .hakimi-backend-row {
-    grid-template-columns: minmax(0, 1fr) 8rem 8rem;
-  }
 }
 
 @media (max-width: 42rem) {
@@ -935,8 +1207,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  min-block-size: 2.75rem;
-  padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+  min-block-size: 2.625rem;
+  padding: 0.3rem 0.3rem 0.3rem 0.75rem;
 }
 
 .hakimi-code-row .hakimi-code {
@@ -944,17 +1216,10 @@ body {
   flex: 1;
 }
 
-.hakimi-kv-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
 .hakimi-sub-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.625rem;
 }
 
 @media (max-width: 42rem) {
@@ -968,7 +1233,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.625rem 0.625rem 0.625rem 0.875rem;
+  padding: 0.6rem 0.5rem 0.6rem 0.85rem;
 }
 
 .hakimi-list-item__text {
@@ -979,69 +1244,9 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--hakimi-text);
-  font-size: 0.9375rem;
+  color: var(--colorNeutralForeground1);
+  font-size: 0.875rem;
   font-weight: 600;
-}
-
-.hakimi-node-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
-  gap: 0.875rem;
-}
-
-.hakimi-node-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.875rem 1rem;
-  appearance: none;
-  background: #f7f7f7;
-  border: 1px solid #ededed;
-  color: var(--hakimi-text);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  border-radius: var(--hakimi-radius);
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease,
-    border-color 0.15s ease,
-    background 0.15s ease;
-}
-
-.hakimi-node-card:hover {
-  background: var(--hakimi-surface);
-  border-color: var(--hakimi-brand-border);
-  box-shadow: 0 4px 12px rgba(0, 120, 212, 0.12);
-  transform: translateY(-1px);
-}
-
-.hakimi-node-card:focus-visible {
-  outline: 2px solid var(--hakimi-brand);
-  outline-offset: 2px;
-}
-
-.hakimi-node-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.hakimi-node-card__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-/* 长 IPv6 地址截断显示，避免顶出卡片（悬停可看完整地址） */
-.hakimi-node-card__host {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .hakimi-stack {
@@ -1053,22 +1258,36 @@ body {
 .hakimi-stack-sm {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
-/* ---------- 卡片列表 ---------- */
+/* ---------- Card Grid (Servers / Users / Subs) ---------- */
 
 .hakimi-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .hakimi-card__top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.625rem;
+}
+
+.store-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.store-card-head__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-inline-size: 0;
 }
 
 .hakimi-card__body {
@@ -1082,11 +1301,17 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 1.25rem;
+  font-family:
+    "Segoe UI Variable Display",
+    "Segoe UI Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-size: 1.0625rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.3;
-  color: var(--hakimi-text);
+  color: var(--colorNeutralForeground1);
 }
 
 .hakimi-tags {
@@ -1099,7 +1324,7 @@ body {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
-  padding: 0.875rem;
+  padding: 0.75rem 0.875rem;
 }
 
 .hakimi-meta-grid__wide {
@@ -1108,47 +1333,50 @@ body {
 }
 
 .hakimi-meta-label {
-  margin-block-end: 0.25rem;
-  color: var(--hakimi-text-3);
-  font-size: 0.75rem;
+  margin-block-end: 0.15rem;
+  color: var(--colorNeutralForeground3);
+  font-size: 0.72rem;
 }
 
 .hakimi-meta-value {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--hakimi-text);
+  color: var(--colorNeutralForeground1);
   font-size: 0.8125rem;
 }
 
-.hakimi-filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.store-tablist-wrap {
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-/* ---------- 设置 / 表单 ---------- */
+.store-tablist-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Settings / Forms ---------- */
 
 .hakimi-form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.125rem;
 }
 
 .hakimi-form-section {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.875rem;
   padding: 1rem 1.125rem;
-  background: #f7f7f7;
-  border: 1px solid #ededed;
-  border-radius: var(--hakimi-radius);
+  background: var(--colorNeutralBackground3);
+  border: 1px solid var(--store-glass-border);
+  border-radius: var(--store-radius-md);
 }
 
 .hakimi-form-section__title {
   margin: 0;
-  color: var(--hakimi-text-3);
-  font-size: 0.75rem;
+  color: var(--colorNeutralForeground3);
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1175,7 +1403,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0.75rem 1rem;
+  gap: 0.75rem 0.875rem;
 }
 
 .hakimi-inline-form__grow {
@@ -1207,24 +1435,30 @@ body {
 
 .hakimi-code-inline {
   padding: 0.125rem 0.375rem;
-  background: var(--hakimi-surface-2);
-  border: 1px solid var(--hakimi-border);
-  color: var(--hakimi-text);
+  background: var(--colorNeutralBackground3);
+  border: 1px solid var(--store-glass-border);
+  color: var(--colorNeutralForeground1);
   font-family: "Cascadia Code", Consolas, "Courier New", monospace;
   font-size: 0.6875rem;
-  border-radius: 6px;
+  border-radius: var(--store-radius-sm);
 }
 
-/* ---------- Fluent 组件外观微调 ---------- */
+/* ---------- Fluent Dialog Polish ---------- */
 
 .fui-DialogSurface[role="dialog"] {
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 20px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--store-glass-border);
+  border-radius: var(--store-radius-xl);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
 }
 
 .fui-DialogSurface h2 {
-  font-size: 1.375rem;
+  font-family:
+    "Segoe UI Variable Display",
+    "Segoe UI Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -1234,7 +1468,7 @@ body {
 .hakimi-toasts {
   position: fixed;
   z-index: 9999;
-  inset-block-start: calc(var(--hakimi-header-h) + 1rem);
+  inset-block-start: calc(var(--store-topbar-h) + 0.75rem);
   inset-inline-end: 1rem;
   display: flex;
   flex-direction: column;
@@ -1247,6 +1481,6 @@ body {
   inline-size: 100%;
   margin: 0;
   pointer-events: auto;
-  border-radius: 10px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  border-radius: var(--store-radius-md);
+  box-shadow: var(--store-card-shadow-hover);
 }
