@@ -27,7 +27,7 @@
 
 ## 界面
 
-Microsoft Fluent UI 风格（`@fluentui/react-components`，webLightTheme），顶部横向导航（移动端收成抽屉）。
+Microsoft Fluent UI + microsoft.com 官网风格（`@fluentui/react-components`，基于品牌蓝 `#0078d4` 的自定义浅色主题），白底、大标题、16px 圆角卡片与柔和阴影，字体 Segoe UI Variable；顶部横向导航（移动端收成抽屉）。
 
 **总览** —— 节点/凭据/订阅一屏看完，协议分布、快捷订阅、订阅参数速查都在这：
 

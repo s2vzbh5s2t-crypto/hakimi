@@ -1,26 +1,32 @@
 /*
- * Hakimi — Microsoft Fluent UI (webLightTheme)
- * 主题色与 Fluent webLightTheme 对齐，下面只是页面布局与少量组合样式。
+ * Hakimi — Fluent UI + Microsoft.com 风格
+ * 参考 microsoft.com：白底、16px 圆角卡片、柔和阴影、Segoe UI Variable、
+ * 蓝色主按钮 (#0078d4 / #0067b8) 与充足留白。
  */
 
 :root {
-  --hakimi-bg: #f5f5f5;
+  --hakimi-bg: #ffffff;
   --hakimi-surface: #ffffff;
-  --hakimi-surface-2: #fafafa;
-  --hakimi-border: #e0e0e0;
-  --hakimi-border-strong: #d1d1d1;
-  --hakimi-text: #0f0f0f;
-  --hakimi-text-2: #424242;
-  --hakimi-text-3: #616161;
-  --hakimi-brand: #0f6cbd;
-  --hakimi-brand-hover: #115ea3;
+  --hakimi-surface-2: #f5f5f5;
+  --hakimi-surface-3: #f0f0f0;
+  --hakimi-border: #e6e6e6;
+  --hakimi-border-strong: #d2d2d2;
+  --hakimi-text: #1b1b1b;
+  --hakimi-text-2: #4b4b4b;
+  --hakimi-text-3: #6b6b6b;
+  --hakimi-brand: #0078d4;
+  --hakimi-brand-hover: #0067b8;
   --hakimi-brand-soft: #eff6fc;
   --hakimi-brand-border: #c7e0f4;
   --hakimi-danger: #d13438;
   --hakimi-danger-hover: #a4262c;
   --hakimi-success: #107c10;
-  --hakimi-radius: 4px;
-  --hakimi-header-h: 3.5rem;
+  --hakimi-radius: 12px;
+  --hakimi-radius-sm: 8px;
+  --hakimi-radius-lg: 16px;
+  --hakimi-header-h: 4rem;
+  --hakimi-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --hakimi-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
 
 *,
@@ -38,16 +44,20 @@ body,
 body {
   margin: 0;
   font-family:
-    "Segoe UI",
+    "Segoe UI Variable Text",
     "Segoe UI Variable",
+    "Segoe UI",
     system-ui,
     -apple-system,
     "PingFang SC",
     "Hiragino Sans GB",
+    "Microsoft YaHei UI",
     "Microsoft YaHei",
     sans-serif;
   background: var(--hakimi-bg);
   color: var(--hakimi-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* ---------- App Shell ---------- */
@@ -60,9 +70,11 @@ body {
   align-items: center;
   gap: 0.5rem;
   block-size: var(--hakimi-header-h);
-  padding-inline: 1rem;
-  background: var(--hakimi-surface);
-  border-block-end: 1px solid var(--hakimi-border);
+  padding-inline: clamp(1rem, 4vw, 3rem);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  border-block-end: 1px solid rgba(0, 0, 0, 0.07);
 }
 
 .hakimi-brand {
@@ -74,26 +86,34 @@ body {
   background: transparent;
   color: var(--hakimi-text);
   font: inherit;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   text-decoration: none;
-  border-radius: var(--hakimi-radius);
+  border-radius: 10px;
   cursor: pointer;
+  transition: background 0.15s ease;
 }
 
 .hakimi-brand:hover {
-  background: #f5f5f5;
+  background: var(--hakimi-surface-2);
 }
 
 .hakimi-brand__mark {
   display: grid;
   place-items: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
+  inline-size: 2rem;
+  block-size: 2rem;
   flex-shrink: 0;
-  background: var(--hakimi-brand);
+  background: linear-gradient(135deg, #0078d4 0%, #50a8e8 100%);
   color: #ffffff;
-  border-radius: var(--hakimi-radius);
+  border-radius: var(--hakimi-radius-sm);
+  box-shadow: 0 2px 6px rgba(0, 120, 212, 0.28);
+}
+
+.hakimi-brand__mark svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
 }
 
 .hakimi-nav {
@@ -101,32 +121,35 @@ body {
   align-items: center;
   gap: 0.25rem;
   min-inline-size: 0;
-  margin-inline-start: 0.75rem;
+  margin-inline-start: 1.25rem;
 }
 
 .hakimi-nav-link {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.375rem 0.75rem;
+  padding: 0.5rem 0.875rem;
   border: 0;
   background: transparent;
   color: var(--hakimi-text-2);
   font: inherit;
   font-size: 0.875rem;
   white-space: nowrap;
-  border-radius: var(--hakimi-radius);
+  border-radius: var(--hakimi-radius-sm);
   cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .hakimi-nav-link:hover {
-  background: #f5f5f5;
+  background: var(--hakimi-surface-2);
   color: var(--hakimi-text);
 }
 
 .hakimi-nav-link.is-active {
   background: var(--hakimi-brand-soft);
-  color: var(--hakimi-brand);
+  color: var(--hakimi-brand-hover);
   font-weight: 600;
 }
 
@@ -145,7 +168,8 @@ body {
   position: fixed;
   z-index: 200;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(2px);
 }
 
 .hakimi-drawer {
@@ -156,14 +180,14 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  inline-size: 16rem;
+  inline-size: 17rem;
   max-inline-size: 85vw;
-  padding: 0.75rem;
+  padding: 1rem;
   background: var(--hakimi-surface);
   border-inline-end: 1px solid var(--hakimi-border);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
   transform: translateX(-100%);
-  transition: transform 0.15s ease;
+  transition: transform 0.18s ease;
 }
 
 .hakimi-drawer.is-open {
@@ -173,6 +197,7 @@ body {
 .hakimi-drawer .hakimi-nav-link {
   justify-content: flex-start;
   inline-size: 100%;
+  padding: 0.625rem 0.75rem;
 }
 
 .hakimi-drawer__footer {
@@ -180,7 +205,7 @@ body {
   flex-direction: column;
   gap: 0.5rem;
   margin-block-start: auto;
-  padding: 0.5rem 0.75rem 0;
+  padding: 0.75rem 0.75rem 0;
   border-block-start: 1px solid var(--hakimi-border);
   color: var(--hakimi-text-3);
   font-size: 0.75rem;
@@ -188,14 +213,14 @@ body {
 
 .hakimi-content {
   min-block-size: calc(100vh - var(--hakimi-header-h));
-  padding: 1.5rem;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem) 0.75rem;
 }
 
 .hakimi-viewport {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  max-inline-size: 75rem;
+  gap: 1.125rem;
+  max-inline-size: 78rem;
   margin-inline: auto;
 }
 
@@ -220,7 +245,11 @@ body {
   }
 
   .hakimi-content {
-    padding: 1rem;
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  .hakimi-viewport {
+    gap: 1.25rem;
   }
 }
 
@@ -239,44 +268,61 @@ body {
   justify-content: center;
   min-block-size: 100vh;
   padding: 1.5rem;
-  background: var(--hakimi-bg);
+  background:
+    radial-gradient(
+      900px 500px at 50% -10%,
+      #e8f3fc 0%,
+      rgba(232, 243, 252, 0) 65%
+    ),
+    #ffffff;
 }
 
-.hakimi-auth__tile {
+.fui-Card.hakimi-auth__tile {
   inline-size: 100%;
-  max-inline-size: 24rem;
-  padding: 2rem;
+  max-inline-size: 25rem;
+  padding: 2.5rem;
+  background: var(--hakimi-surface);
+  border: 1px solid var(--hakimi-border);
+  border-radius: 24px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
 }
 
 .hakimi-auth__brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-block-end: 1.5rem;
+  gap: 0.875rem;
+  margin-block-end: 1.75rem;
 }
 
 .hakimi-auth__logo {
   display: grid;
   place-items: center;
-  inline-size: 3rem;
-  block-size: 3rem;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
   flex-shrink: 0;
-  background: var(--hakimi-brand);
+  background: linear-gradient(135deg, #0078d4 0%, #50a8e8 100%);
   color: #ffffff;
   border-radius: var(--hakimi-radius);
+  box-shadow: 0 4px 12px rgba(0, 120, 212, 0.28);
+}
+
+.hakimi-auth__logo svg {
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
 }
 
 .hakimi-auth__title {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .hakimi-auth__subtitle {
   margin: 0.25rem 0 0;
   color: var(--hakimi-text-2);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .hakimi-auth__form {
@@ -294,44 +340,50 @@ body {
 .hakimi-page-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .hakimi-page-header__main {
   display: flex;
-  align-items: flex-start;
-  gap: 1rem;
+  align-items: center;
+  gap: 1.125rem;
   min-inline-size: 0;
 }
 
 .hakimi-page-header__icon {
   display: grid;
   place-items: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
+  inline-size: 3rem;
+  block-size: 3rem;
   flex-shrink: 0;
-  background: var(--hakimi-brand-soft);
-  border: 1px solid var(--hakimi-brand-border);
+  background: linear-gradient(135deg, #eff6fc 0%, #dceefb 100%);
+  border: 1px solid #d6e9f8;
   color: var(--hakimi-brand);
   border-radius: var(--hakimi-radius);
 }
 
+.hakimi-page-header__icon svg {
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+}
+
 .hakimi-page-title {
   margin: 0;
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.25;
+  font-size: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   color: var(--hakimi-text);
 }
 
 .hakimi-page-desc {
   max-inline-size: 52rem;
-  margin: 0.25rem 0 0;
+  margin: 0.375rem 0 0;
   color: var(--hakimi-text-2);
-  font-size: 0.875rem;
-  line-height: 1.45;
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
 .hakimi-page-header__actions {
@@ -345,7 +397,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  min-block-size: 2rem;
+  min-block-size: 1.75rem;
 }
 
 .hakimi-section-title {
@@ -353,14 +405,20 @@ body {
   align-items: center;
   gap: 0.5rem;
   color: var(--hakimi-text);
-  font-size: 0.875rem;
+  font-size: 1.125rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hakimi-section-title svg {
+  flex-shrink: 0;
+  color: var(--hakimi-brand);
 }
 
 .hakimi-muted {
   color: var(--hakimi-text-2);
-  font-size: 0.75rem;
-  line-height: 1.4;
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 
 .hakimi-mono {
@@ -378,24 +436,24 @@ body {
 
 .hakimi-code-pill {
   display: inline-block;
-  padding: 0.25rem 0.5rem;
+  padding: 0.3rem 0.625rem;
   background: var(--hakimi-surface-2);
   border: 1px solid var(--hakimi-border);
   color: var(--hakimi-text);
   font-family: "Cascadia Code", Consolas, "Courier New", monospace;
   font-size: 0.75rem;
-  border-radius: var(--hakimi-radius);
+  border-radius: var(--hakimi-radius-sm);
 }
 
 .hakimi-id {
-  padding: 0.125rem 0.375rem;
+  padding: 0.125rem 0.4rem;
   background: var(--hakimi-surface-2);
   border: 1px solid var(--hakimi-border);
   color: var(--hakimi-text-2);
   font-family: "Cascadia Code", Consolas, "Courier New", monospace;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  border-radius: var(--hakimi-radius);
+  border-radius: 6px;
 }
 
 .hakimi-inline {
@@ -404,10 +462,29 @@ body {
   gap: 0.5rem;
 }
 
+@media (max-width: 42rem) {
+  .hakimi-page-title {
+    font-size: 1.75rem;
+  }
+
+  .hakimi-page-header__icon {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+
+  .hakimi-page-desc {
+    font-size: 0.875rem;
+  }
+}
+
 /* ---------- 按钮补充 ---------- */
 
+.fui-Button {
+  font-weight: 600;
+}
+
 .fui-Button.hakimi-btn-link {
-  color: var(--hakimi-brand);
+  color: var(--hakimi-brand-hover);
 }
 
 .fui-Button.hakimi-btn-link:hover {
@@ -441,7 +518,7 @@ body {
 .hakimi-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .hakimi-grid > * {
@@ -477,11 +554,19 @@ body {
   }
 }
 
+.fui-Card.hakimi-tile,
+.fui-Card.hakimi-empty-tile {
+  background: var(--hakimi-surface);
+  border: 1px solid var(--hakimi-border);
+  border-radius: var(--hakimi-radius-lg);
+  box-shadow: var(--hakimi-shadow);
+}
+
 .hakimi-tile {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1.25rem;
+  gap: 0.875rem;
+  padding: 0.875rem 1.5rem;
 }
 
 .hakimi-inset {
@@ -495,12 +580,12 @@ body {
   flex: 1;
   align-items: center;
   justify-content: center;
-  min-block-size: 5rem;
+  min-block-size: 5.5rem;
   padding: 1rem;
-  background: var(--hakimi-surface-2);
+  background: #fafafa;
   border: 1px dashed var(--hakimi-border-strong);
   color: var(--hakimi-text-2);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   text-align: center;
   border-radius: var(--hakimi-radius);
 }
@@ -512,15 +597,19 @@ body {
   text-align: start;
 }
 
-.hakimi-empty-tile {
+.fui-Card.hakimi-empty-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  padding: 3rem 1rem;
+  padding: 3.5rem 1.5rem;
   color: var(--hakimi-text-2);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
+}
+
+.hakimi-empty-tile svg {
+  color: var(--hakimi-text-3);
 }
 
 /* ---------- 总览 ---------- */
@@ -528,7 +617,7 @@ body {
 .hakimi-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .hakimi-kpi {
@@ -536,7 +625,7 @@ body {
   flex-direction: column;
   gap: 0.5rem;
   min-inline-size: 0;
-  padding: 1.25rem;
+  padding: 1rem 1.5rem;
   appearance: none;
   background: var(--hakimi-surface);
   border: 1px solid var(--hakimi-border);
@@ -544,20 +633,24 @@ body {
   font: inherit;
   text-align: start;
   cursor: pointer;
-  border-radius: var(--hakimi-radius);
+  border-radius: var(--hakimi-radius-lg);
+  box-shadow: var(--hakimi-shadow);
   transition:
-    border-color 70ms ease,
-    background 70ms ease;
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .hakimi-kpi:hover {
-  background: var(--hakimi-brand-soft);
-  border-color: var(--hakimi-brand);
+  background: var(--hakimi-surface);
+  border-color: var(--hakimi-brand-border);
+  box-shadow: var(--hakimi-shadow-hover);
+  transform: translateY(-2px);
 }
 
 .hakimi-kpi:focus-visible {
   outline: 2px solid var(--hakimi-brand);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 .hakimi-kpi__head {
@@ -572,35 +665,45 @@ body {
   align-items: center;
   gap: 0.5rem;
   color: var(--hakimi-text-2);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
+}
+
+.hakimi-kpi__label svg {
+  color: var(--hakimi-brand);
 }
 
 .hakimi-kpi__arrow {
   flex-shrink: 0;
-  color: var(--hakimi-text-3);
+  color: #b0b0b0;
+  transition:
+    color 0.18s ease,
+    transform 0.18s ease;
 }
 
 .hakimi-kpi:hover .hakimi-kpi__arrow {
   color: var(--hakimi-brand);
+  transform: translate(2px, -2px);
 }
 
 .hakimi-kpi__value {
-  font-size: 2rem;
-  font-weight: 600;
-  line-height: 1.1;
+  font-size: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
 
 .hakimi-kpi__unit {
   margin-inline-start: 0.375rem;
-  color: var(--hakimi-text-2);
-  font-size: 0.875rem;
+  color: var(--hakimi-text-3);
+  font-size: 0.9375rem;
   font-weight: 400;
+  letter-spacing: 0;
 }
 
 .hakimi-kpi__hint {
   color: var(--hakimi-text-3);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 @media (max-width: 65.98rem) {
@@ -610,12 +713,16 @@ body {
 }
 
 @media (max-width: 42rem) {
+  .hakimi-kpi-grid {
+    gap: 0.75rem;
+  }
+
   .hakimi-kpi {
     padding: 1rem;
   }
 
   .hakimi-kpi__value {
-    font-size: 1.5rem;
+    font-size: 1.875rem;
   }
 }
 
@@ -633,7 +740,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  padding: 0.875rem;
+  padding: 1rem;
   appearance: none;
   background: var(--hakimi-surface-2);
   border: 1px solid var(--hakimi-border);
@@ -643,25 +750,25 @@ body {
   cursor: pointer;
   border-radius: var(--hakimi-radius);
   transition:
-    border-color 70ms ease,
-    background 70ms ease;
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 
 .hakimi-stat:hover {
   background: var(--hakimi-brand-soft);
-  border-color: var(--hakimi-brand);
+  border-color: var(--hakimi-brand-border);
 }
 
 .hakimi-stat:focus-visible {
   outline: 2px solid var(--hakimi-brand);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 .hakimi-stat-static {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.875rem;
+  gap: 0.375rem;
+  padding: 1rem 1.25rem;
   background: var(--hakimi-surface-2);
   border: 1px solid var(--hakimi-border);
   border-radius: var(--hakimi-radius);
@@ -669,13 +776,14 @@ body {
 
 .hakimi-stat__label {
   color: var(--hakimi-text-2);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .hakimi-stat__value {
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: 1.875rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 
@@ -695,11 +803,11 @@ body {
 .hakimi-proto-bar {
   display: flex;
   inline-size: 100%;
-  block-size: 0.75rem;
+  block-size: 0.625rem;
   overflow: hidden;
-  background: var(--hakimi-surface-2);
-  border: 1px solid var(--hakimi-border);
-  border-radius: var(--hakimi-radius);
+  background: var(--hakimi-surface-3);
+  border: 0;
+  border-radius: 999px;
 }
 
 .hakimi-proto-bar__seg {
@@ -723,10 +831,10 @@ body {
   align-items: center;
   gap: 0.625rem;
   min-inline-size: 0;
-  padding: 0.5rem 0.625rem;
-  background: var(--hakimi-surface-2);
-  border: 1px solid var(--hakimi-border);
-  border-radius: var(--hakimi-radius);
+  padding: 0.625rem 0.75rem;
+  background: #f7f7f7;
+  border: 1px solid #efefef;
+  border-radius: 10px;
   font-size: 0.875rem;
 }
 
@@ -734,7 +842,7 @@ body {
   flex-shrink: 0;
   inline-size: 0.625rem;
   block-size: 0.625rem;
-  border-radius: 2px;
+  border-radius: 999px;
 }
 
 .hakimi-proto-name {
@@ -752,14 +860,14 @@ body {
   min-inline-size: 2rem;
   block-size: 0.375rem;
   overflow: hidden;
-  background: var(--hakimi-border);
-  border-radius: 2px;
+  background: #e4e4e4;
+  border-radius: 999px;
 }
 
 .hakimi-proto-meter__fill {
   display: block;
   block-size: 100%;
-  border-radius: 2px;
+  border-radius: 999px;
 }
 
 .hakimi-proto-count {
@@ -779,13 +887,14 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  padding: 0.75rem;
+  padding: 0.875rem 1rem;
 }
 
 .hakimi-kv-value {
   color: var(--hakimi-text);
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
@@ -795,7 +904,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 0.75rem;
-  padding: 0.625rem 0.75rem;
+  padding: 0.75rem 0.875rem;
 }
 
 .hakimi-backend-row {
@@ -826,7 +935,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  min-block-size: 2.5rem;
+  min-block-size: 2.75rem;
   padding: 0.375rem 0.375rem 0.375rem 0.75rem;
 }
 
@@ -859,7 +968,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  padding: 0.625rem 0.625rem 0.625rem 0.875rem;
 }
 
 .hakimi-list-item__text {
@@ -871,42 +980,46 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--hakimi-text);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
 .hakimi-node-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.875rem;
 }
 
 .hakimi-node-card {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.875rem;
+  padding: 0.875rem 1rem;
   appearance: none;
-  background: var(--hakimi-surface-2);
-  border: 1px solid var(--hakimi-border);
+  background: #f7f7f7;
+  border: 1px solid #ededed;
   color: var(--hakimi-text);
   font: inherit;
   text-align: start;
   cursor: pointer;
   border-radius: var(--hakimi-radius);
   transition:
-    border-color 70ms ease,
-    background 70ms ease;
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 
 .hakimi-node-card:hover {
-  background: var(--hakimi-brand-soft);
-  border-color: var(--hakimi-brand);
+  background: var(--hakimi-surface);
+  border-color: var(--hakimi-brand-border);
+  box-shadow: 0 4px 12px rgba(0, 120, 212, 0.12);
+  transform: translateY(-1px);
 }
 
 .hakimi-node-card:focus-visible {
   outline: 2px solid var(--hakimi-brand);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 .hakimi-node-card__top {
@@ -920,7 +1033,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
@@ -947,8 +1060,8 @@ body {
 
 .hakimi-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 1.25rem;
 }
 
 .hakimi-card__top {
@@ -969,9 +1082,10 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 1rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  line-height: 1.35;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
   color: var(--hakimi-text);
 }
 
@@ -985,7 +1099,7 @@ body {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
-  padding: 0.75rem;
+  padding: 0.875rem;
 }
 
 .hakimi-meta-grid__wide {
@@ -994,9 +1108,9 @@ body {
 }
 
 .hakimi-meta-label {
-  margin-block-end: 0.125rem;
+  margin-block-end: 0.25rem;
   color: var(--hakimi-text-3);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
 }
 
 .hakimi-meta-value {
@@ -1004,7 +1118,7 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--hakimi-text);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .hakimi-filter-row {
@@ -1025,15 +1139,15 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding: 1rem;
-  background: var(--hakimi-surface-2);
-  border: 1px solid var(--hakimi-border);
+  padding: 1rem 1.125rem;
+  background: #f7f7f7;
+  border: 1px solid #ededed;
   border-radius: var(--hakimi-radius);
 }
 
 .hakimi-form-section__title {
   margin: 0;
-  color: var(--hakimi-text-2);
+  color: var(--hakimi-text-3);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -1043,7 +1157,7 @@ body {
 .hakimi-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 0.875rem 1rem;
 }
 
 .hakimi-form-grid--3 {
@@ -1061,7 +1175,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 1rem;
+  gap: 0.75rem 1rem;
 }
 
 .hakimi-inline-form__grow {
@@ -1070,7 +1184,8 @@ body {
 }
 
 .hakimi-inline-form__narrow {
-  inline-size: 10rem;
+  flex: 1 1 7.5rem;
+  min-inline-size: 0;
 }
 
 .hakimi-path-row {
@@ -1097,7 +1212,21 @@ body {
   color: var(--hakimi-text);
   font-family: "Cascadia Code", Consolas, "Courier New", monospace;
   font-size: 0.6875rem;
-  border-radius: var(--hakimi-radius);
+  border-radius: 6px;
+}
+
+/* ---------- Fluent 组件外观微调 ---------- */
+
+.fui-DialogSurface[role="dialog"] {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+}
+
+.fui-DialogSurface h2 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 /* ---------- Toast ---------- */
@@ -1105,7 +1234,7 @@ body {
 .hakimi-toasts {
   position: fixed;
   z-index: 9999;
-  inset-block-start: calc(var(--hakimi-header-h) + 0.75rem);
+  inset-block-start: calc(var(--hakimi-header-h) + 1rem);
   inset-inline-end: 1rem;
   display: flex;
   flex-direction: column;
@@ -1118,6 +1247,6 @@ body {
   inline-size: 100%;
   margin: 0;
   pointer-events: auto;
-  border-radius: var(--hakimi-radius);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
 }
