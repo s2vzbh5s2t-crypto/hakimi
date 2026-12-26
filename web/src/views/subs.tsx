@@ -271,10 +271,7 @@ export function SubsView({ query = "" }: { query?: string }) {
                   <div className="store-card-head">
                     <span
                       className="store-squircle"
-                      style={{
-                        background:
-                          "linear-gradient(135deg, #0078d4 0%, #50e6ff 100%)",
-                      }}
+                      style={{ background: "var(--store-accent-solid)" }}
                     >
                       <RssRegular fontSize={20} />
                     </span>

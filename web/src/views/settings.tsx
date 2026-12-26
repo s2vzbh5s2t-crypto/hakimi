@@ -102,7 +102,7 @@ export function SettingsView() {
                 外观主题
               </h3>
               <p className="hakimi-muted" style={{ margin: "0.2rem 0 0" }}>
-                Windows 11 Mica 风格浅色 / 深色主题即时切换
+                Windows 11 Fluent 2 浅色 / 深色纯色主题即时切换
               </p>
             </div>
             <Switch

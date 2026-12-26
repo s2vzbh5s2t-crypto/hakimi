@@ -11,48 +11,54 @@
   --store-radius-sm: 6px;
   --store-radius-md: 8px;
   --store-radius-lg: 12px;
-  --store-radius-xl: 16px;
+  --store-radius-xl: 12px;
   --store-canvas: #f3f3f3;
-  --store-mica-1: rgba(0, 120, 212, 0.085);
-  --store-mica-2: rgba(116, 77, 169, 0.065);
-  --store-mica-3: rgba(3, 131, 135, 0.055);
-  --store-topbar-bg: rgba(243, 243, 243, 0.72);
-  --store-glass: rgba(255, 255, 255, 0.78);
-  --store-glass-border: rgba(0, 0, 0, 0.06);
-  --store-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04);
-  --store-card-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.05), 0 12px 28px rgba(0, 0, 0, 0.09);
+  --store-topbar-bg: #f3f3f3;
+  --store-surface: #ffffff;
+  --store-surface-subtle: #f9f9f9;
+  --store-surface-hover: #eaeaea;
+  --store-glass-border: rgba(0, 0, 0, 0.065);
+  --store-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --store-card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
   --store-accent: #0067c0;
+  --store-accent-solid: #0067c0;
   --store-accent-pill: #0067c0;
   --store-danger: #c42b1c;
   --store-danger-hover: #a22015;
-  --store-hero-bg:
-    radial-gradient(640px 320px at 88% 18%, rgba(76, 194, 255, 0.38), transparent 65%),
-    radial-gradient(520px 300px at 14% 92%, rgba(135, 100, 184, 0.28), transparent 62%),
-    linear-gradient(135deg, #004c97 0%, #0067c0 48%, #0078d4 100%);
-  --store-hero-panel: rgba(255, 255, 255, 0.14);
-  --store-hero-panel-border: rgba(255, 255, 255, 0.22);
+  --store-hero-bg: #ffffff;
+  --store-hero-border: rgba(0, 0, 0, 0.075);
+  --store-hero-text: #1b1b1b;
+  --store-hero-muted: #5c5c5c;
+  --store-hero-eyebrow-bg: #e8f3fc;
+  --store-hero-eyebrow-text: #005a9e;
+  --store-hero-panel: #f5f5f5;
+  --store-hero-panel-hover: #ececec;
+  --store-hero-panel-border: rgba(0, 0, 0, 0.06);
 }
 
 :root[data-theme="dark"] {
   --store-canvas: #202020;
-  --store-mica-1: rgba(76, 194, 255, 0.085);
-  --store-mica-2: rgba(167, 139, 250, 0.075);
-  --store-mica-3: rgba(45, 212, 191, 0.05);
-  --store-topbar-bg: rgba(32, 32, 32, 0.72);
-  --store-glass: rgba(44, 44, 44, 0.74);
-  --store-glass-border: rgba(255, 255, 255, 0.085);
-  --store-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
-  --store-card-shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.44);
+  --store-topbar-bg: #202020;
+  --store-surface: #2b2b2b;
+  --store-surface-subtle: #262626;
+  --store-surface-hover: #353535;
+  --store-glass-border: rgba(255, 255, 255, 0.08);
+  --store-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --store-card-shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.36);
   --store-accent: #60cdff;
+  --store-accent-solid: #0078d4;
   --store-accent-pill: #60cdff;
   --store-danger: #ff6b6b;
   --store-danger-hover: #ff5252;
-  --store-hero-bg:
-    radial-gradient(640px 320px at 88% 18%, rgba(76, 194, 255, 0.28), transparent 65%),
-    radial-gradient(520px 300px at 14% 92%, rgba(135, 100, 184, 0.26), transparent 62%),
-    linear-gradient(135deg, #102a43 0%, #0d3b66 52%, #184e77 100%);
-  --store-hero-panel: rgba(15, 23, 42, 0.32);
-  --store-hero-panel-border: rgba(255, 255, 255, 0.14);
+  --store-hero-bg: #2b2b2b;
+  --store-hero-border: rgba(255, 255, 255, 0.085);
+  --store-hero-text: #f5f5f5;
+  --store-hero-muted: #b8b8b8;
+  --store-hero-eyebrow-bg: #1e3a5f;
+  --store-hero-eyebrow-text: #7dd6ff;
+  --store-hero-panel: #222222;
+  --store-hero-panel-hover: #333333;
+  --store-hero-panel-border: rgba(255, 255, 255, 0.065);
 }
 
 *,
@@ -81,11 +87,6 @@ body {
     "Microsoft YaHei",
     sans-serif;
   background-color: var(--store-canvas);
-  background-image:
-    radial-gradient(960px 620px at 8% -4%, var(--store-mica-1), transparent 62%),
-    radial-gradient(820px 580px at 94% 6%, var(--store-mica-2), transparent 58%),
-    radial-gradient(760px 540px at 62% 100%, var(--store-mica-3), transparent 60%);
-  background-attachment: fixed;
   color: var(--colorNeutralForeground1, #1b1b1b);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -121,19 +122,19 @@ body {
   margin-block-end: 0.625rem;
   padding: 0;
   border: 0;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #0078d4 0%, #3ca6f4 100%);
+  border-radius: 10px;
+  background: var(--store-accent-solid);
   color: #ffffff;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 120, 212, 0.3);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
   transition:
     transform 0.16s ease,
     box-shadow 0.16s ease;
 }
 
 .store-rail__brand:hover {
-  transform: translateY(-1px) scale(1.03);
-  box-shadow: 0 6px 16px rgba(0, 120, 212, 0.38);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
 }
 
 .store-rail__brand svg {
@@ -193,7 +194,7 @@ body {
 }
 
 .store-rail-btn:hover {
-  background: var(--store-glass);
+  background: var(--store-surface-hover);
   color: var(--colorNeutralForeground1);
 }
 
@@ -243,8 +244,7 @@ body {
   block-size: var(--store-topbar-h);
   padding-inline: clamp(1rem, 2.5vw, 2rem);
   background: var(--store-topbar-bg);
-  backdrop-filter: saturate(180%) blur(22px);
-  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  border-block-end: 1px solid var(--store-glass-border);
 }
 
 .store-topbar__left {
@@ -463,10 +463,10 @@ body {
   inline-size: 3.25rem;
   block-size: 3.25rem;
   flex-shrink: 0;
-  background: linear-gradient(135deg, #0078d4 0%, #3ca6f4 100%);
+  background: var(--store-accent-solid);
   color: #ffffff;
-  border-radius: 14px;
-  box-shadow: 0 6px 18px rgba(0, 120, 212, 0.34);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
 }
 
 .hakimi-auth__logo svg {
@@ -673,20 +673,21 @@ body {
   color: var(--store-danger-hover);
 }
 
-/* ---------- Hero Spotlight Banner (Microsoft Store Signature) ---------- */
+/* ---------- Overview Hero Card (Solid Fluent 2) ---------- */
 
 .store-hero {
   position: relative;
-  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(17rem, 0.9fr);
   align-items: center;
   gap: 1.5rem;
-  padding: 1.75rem 2rem;
-  border-radius: var(--store-radius-xl);
+  padding: 1.625rem 1.75rem;
+  border-radius: var(--store-radius-lg);
   background: var(--store-hero-bg);
-  color: #ffffff;
-  box-shadow: 0 12px 32px rgba(0, 76, 151, 0.24);
+  border: 1px solid var(--store-hero-border);
+  border-inline-start: 4px solid var(--store-accent-solid);
+  color: var(--store-hero-text);
+  box-shadow: var(--store-card-shadow);
 }
 
 .store-hero__content {
@@ -702,13 +703,12 @@ body {
   gap: 0.4rem;
   inline-size: fit-content;
   padding: 0.22rem 0.65rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 6px;
+  background: var(--store-hero-eyebrow-bg);
+  color: var(--store-hero-eyebrow-text);
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: #ffffff;
+  letter-spacing: 0.01em;
 }
 
 .store-hero__title {
@@ -719,17 +719,17 @@ body {
     "Segoe UI",
     system-ui,
     sans-serif;
-  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
   font-weight: 600;
   letter-spacing: -0.025em;
-  line-height: 1.15;
-  color: #ffffff;
+  line-height: 1.2;
+  color: var(--store-hero-text);
 }
 
 .store-hero__desc {
   margin: 0;
   max-inline-size: 38rem;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--store-hero-muted);
   font-size: 0.9375rem;
   line-height: 1.5;
 }
@@ -739,28 +739,6 @@ body {
   flex-wrap: wrap;
   gap: 0.625rem;
   margin-block-start: 0.25rem;
-}
-
-.store-hero__btn-primary.fui-Button {
-  background: #ffffff;
-  color: #005a9e;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-}
-
-.store-hero__btn-primary.fui-Button:hover {
-  background: #f0f6fc;
-  color: #004578;
-}
-
-.store-hero__btn-ghost.fui-Button {
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-}
-
-.store-hero__btn-ghost.fui-Button:hover {
-  background: rgba(255, 255, 255, 0.26);
-  color: #ffffff;
 }
 
 .store-hero__stats {
@@ -774,29 +752,27 @@ body {
   flex-direction: column;
   gap: 0.2rem;
   padding: 0.875rem 1rem;
-  border-radius: var(--store-radius-lg);
+  border-radius: var(--store-radius-md);
   background: var(--store-hero-panel);
   border: 1px solid var(--store-hero-panel-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  color: #ffffff;
+  color: var(--store-hero-text);
   appearance: none;
   font: inherit;
   text-align: start;
   cursor: pointer;
   transition:
     background 0.15s ease,
-    transform 0.15s ease;
+    border-color 0.15s ease;
 }
 
 .store-hero__stat:hover {
-  background: rgba(255, 255, 255, 0.22);
-  transform: translateY(-2px);
+  background: var(--store-hero-panel-hover);
+  border-color: var(--store-accent-solid);
 }
 
 .store-hero__stat-label {
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--store-hero-muted);
 }
 
 .store-hero__stat-value {
@@ -810,11 +786,12 @@ body {
   font-weight: 600;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
+  color: var(--store-hero-text);
 }
 
 .store-hero__stat-sub {
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--store-hero-muted);
 }
 
 @media (max-width: 56rem) {

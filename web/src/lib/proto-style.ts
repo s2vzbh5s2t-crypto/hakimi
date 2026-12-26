@@ -24,17 +24,9 @@ export function protoColor(type: string): string {
   return "#7a7574"
 }
 
-/** 协议 → Store 图标块渐变 */
+/** 协议 → Store 图标块纯色（无渐变） */
 export function protoGradient(type: string): string {
-  if (type === "vless") return "linear-gradient(135deg, #0078d4 0%, #3ca6f4 100%)"
-  if (type === "vmess") return "linear-gradient(135deg, #ea580c 0%, #fb923c 100%)"
-  if (type === "trojan") return "linear-gradient(135deg, #744da9 0%, #a78bfa 100%)"
-  if (type === "shadowsocks")
-    return "linear-gradient(135deg, #038387 0%, #2dd4bf 100%)"
-  if (type === "hysteria" || type === "hysteria2")
-    return "linear-gradient(135deg, #c42b1c 0%, #f47264 100%)"
-  if (type === "tuic") return "linear-gradient(135deg, #0f7b0f 0%, #4ade80 100%)"
-  return "linear-gradient(135deg, #605e5c 0%, #a19f9d 100%)"
+  return protoColor(type)
 }
 
 /** 协议 → 缩写标签 */

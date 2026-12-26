@@ -114,15 +114,13 @@ export function OverviewView({
           <div className="store-hero__actions">
             <Button
               appearance="primary"
-              className="store-hero__btn-primary"
               icon={<ServerRegular />}
               onClick={() => onNavigate("servers")}
             >
               管理节点
             </Button>
             <Button
-              appearance="subtle"
-              className="store-hero__btn-ghost"
+              appearance="outline"
               icon={<RssRegular />}
               onClick={() => onNavigate("subs")}
             >
@@ -130,7 +128,6 @@ export function OverviewView({
             </Button>
             <Button
               appearance="subtle"
-              className="store-hero__btn-ghost"
               icon={<ArrowClockwiseRegular />}
               disabled={loading}
               onClick={() => void load()}
